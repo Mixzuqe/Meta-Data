@@ -43,11 +43,12 @@
             <h1 class="text-xl font-extrabold tracking-tight text-slate-900">
               Meta<span class="text-sky-600">Zall</span>
             </h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 border border-sky-200">
-              Auto-Generator • 100% Lokal
+            <span id="engineBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              AI Vision Server (Gemini 3 Flash)
             </span>
           </div>
-          <p class="text-xs text-slate-500">Pembuat CSV Metadata Microstock Otomatis di Browser</p>
+          <p class="text-xs text-slate-500">Generator Metadata Microstock Berbasis AI Vision Server</p>
         </div>
       </div>
 
@@ -66,6 +67,15 @@
           </svg>
           <span><strong id="headerFileCount">0</strong> / 50 File</span>
         </div>
+
+        <!-- Tombol Konfigurasi AI Server -->
+        <button id="btnAiSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden md:inline">Server AI</span>
+        </button>
 
         <!-- Tombol Lihat Daftar Kata Terlarang -->
         <button id="btnShowForbiddenList" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">
@@ -99,7 +109,7 @@
             <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs font-bold">1</span>
             Pilih atau Tarik File Aset
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">Mendukung <strong>.jpg, .jpeg, .png, .mp4</strong> (Maks. 50 file/batch). Metadata langsung digenerate otomatis di browser Anda.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Mendukung <strong>.jpg, .jpeg, .png, .mp4</strong> (Maks. 50 file/batch). Dianalisis langsung dengan AI Vision Server untuk akurasi maksimal.</p>
         </div>
 
         <!-- Zona Drop -->
@@ -114,7 +124,7 @@
             Tarik & lepaskan file ke sini, atau <span class="text-sky-600 underline decoration-sky-400">klik untuk memilih file</span>
           </p>
           <p class="text-xs text-slate-500 mt-1">
-            JPG, JPEG, PNG, MP4 • 100% offline & privat (tanpa upload ke server)
+            JPG, JPEG, PNG, MP4 • Terhubung ke AI Vision Server (Akurasi Tinggi & Pengenalan Objek Nyata)
           </p>
         </div>
 
@@ -214,16 +224,28 @@
             </svg>
           </div>
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">Generate Metadata Otomatis (Smart Local Engine)</h2>
-            <p class="text-xs text-slate-500">Menganalisis nama file (ID/EN), warna dominan, pencahayaan, orientasi & tipe media untuk menghasilkan judul, 15–49 kata kunci bebas merek dagang, dan kategori secara instan.</p>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Mesin Generate Metadata: AI Vision Server</h2>
+            <p class="text-xs text-slate-500">Menganalisis objek visual nyata, aksi subjek, dan komposisi gambar via server AI (Gemini 3 Flash) untuk akurasi microstock maksimal.</p>
           </div>
         </div>
 
-        <!-- Toggle Otomatis Saat Upload -->
-        <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-sky-200 cursor-pointer select-none shrink-0">
-          <input id="autoGenOnUpload" type="checkbox" checked class="w-4 h-4 accent-sky-600 rounded cursor-pointer" />
-          <span class="text-xs font-semibold text-slate-700">Otomatis saat file masuk</span>
-        </label>
+        <div class="flex items-center gap-2">
+          <!-- Toggle Pilihan Mesin -->
+          <div class="inline-flex items-center rounded-xl bg-sky-100/70 p-1 border border-sky-200">
+            <button id="btnEngineServer" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer">
+              🌟 AI Server
+            </button>
+            <button id="btnEngineLocal" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              ⚡ Lokal Offline
+            </button>
+          </div>
+
+          <!-- Toggle Otomatis Saat Upload -->
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-sky-200 cursor-pointer select-none shrink-0">
+            <input id="autoGenOnUpload" type="checkbox" checked class="w-4 h-4 accent-sky-600 rounded cursor-pointer" />
+            <span class="text-xs font-semibold text-slate-700">Auto saat upload</span>
+          </label>
+        </div>
       </div>
 
       <div class="p-5">
@@ -231,12 +253,12 @@
           <!-- Tema / Konteks Batch (Opsional) -->
           <div class="md:col-span-5">
             <label for="autoContextInput" class="block text-xs font-bold text-slate-700 mb-1.5">
-              Tema / Konteks Tambahan <span class="font-normal text-slate-400">(Opsional — bantu jika nama file berupa angka)</span>
+              Instruksi / Konteks Tambahan <span class="font-normal text-slate-400">(Opsional — misal: lokasi spesifik, nama produk, mood)</span>
             </label>
             <input
               id="autoContextInput"
               type="text"
-              placeholder="Misal: kopi susu kafe, pantai senja, kantor modern, batik..."
+              placeholder="Misal: kopi arabika gayo, suasana kafe senja, konsep kerja nomad..."
               class="w-full px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition"
             />
           </div>
@@ -245,7 +267,7 @@
           <div class="md:col-span-3">
             <label for="autoNicheSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Fokus Niche / Kategori</label>
             <select id="autoNicheSelect" class="w-full px-3 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
-              <option value="auto">Otomatis (Deteksi Pintar)</option>
+              <option value="auto">Otomatis (Deteksi AI Server)</option>
               <option value="nature">Alam & Pemandangan</option>
               <option value="business">Bisnis & Kantor</option>
               <option value="food">Makanan & Minuman</option>
@@ -280,6 +302,15 @@
               <span>Generate Semua</span>
             </button>
           </div>
+        </div>
+
+        <!-- Banner Info Mode Server -->
+        <div id="engineNoticeBar" class="mt-4 px-3.5 py-2.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-sky-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file gambar/frame video dianalisis oleh server Gemini 3 Flash. Judul & kata kunci dihasilkan akurat berdasarkan isi foto nyata.</span>
+          </div>
+          <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>
         </div>
       </div>
     </section>
@@ -337,7 +368,7 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="mt-10 border-t border-sky-100 bg-white/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p><strong>MetaZall</strong> — Generator otomatis metadata microstock 100% client-side di browser Anda.</p>
+      <p><strong>MetaZall</strong> — Generator metadata microstock otomatis berbasis AI Vision Server & pemrosesan CSV langsung.</p>
       <p>Validasi Real-Time: Judul ≤ 200 karakter • Kata Kunci 15–49 kata • Bebas Merek Dagang</p>
     </div>
   </footer>
@@ -437,6 +468,56 @@
         </button>
       </div>
       <div id="mediaModalBody" class="p-4 bg-slate-900 flex items-center justify-center max-h-[72vh] overflow-hidden"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PENGATURAN AI SERVER ==================== -->
+  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-sky-100">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Koneksi AI Server (Gemini Vision)</h3>
+            <p class="text-xs text-slate-500">Menganalisis objek gambar langsung melalui server cloud Google.</p>
+          </div>
+        </div>
+        <button id="btnCloseAiSettings" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-600">
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+          <p class="font-bold mb-1">Status: Siap Digunakan</p>
+          <p>Di lingkungan ini, koneksi server AI sudah otomatis terhubung ke model <strong>gemini-3-flash-preview</strong> tanpa konfigurasi tambahan.</p>
+        </div>
+
+        <div>
+          <label for="inputCustomApiKey" class="block font-bold text-slate-700 mb-1">
+            Google Gemini API Key <span class="font-normal text-slate-400">(Opsional — hanya jika Anda hosting mandiri)</span>
+          </label>
+          <input
+            id="inputCustomApiKey"
+            type="password"
+            placeholder="Biarkan kosong untuk koneksi default..."
+            class="w-full px-3 py-2 text-xs font-mono bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Jika Anda menaruh file ini di hosting pribadi (Vercel, GitHub Pages), masukkan API Key gratis dari Google AI Studio di sini.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button id="btnSaveAiSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition cursor-pointer">
+          Simpan Pengaturan
+        </button>
+      </div>
     </div>
   </div>
 
@@ -622,6 +703,8 @@
        * ========================================================================= */
       let state = {
         agency: 'adobe',
+        engine: 'server', // 'server' (Gemini 3 Flash Vision) atau 'local' (offline)
+        customApiKey: '',
         autoGenOnUpload: true,
         autoContext: '',
         autoNiche: 'auto',
@@ -631,6 +714,7 @@
 
       const mediaUrlCache = new Map();
       const visualMetaCache = new Map();
+      const base64ThumbnailCache = new Map();
       let currentFilter = 'all';
       let currentSearch = '';
       let saveTimeout = null;
@@ -650,6 +734,15 @@
         statWarning: document.getElementById('statWarning'),
         statDanger: document.getElementById('statDanger'),
         autosaveText: document.getElementById('autosaveText'),
+        engineBadge: document.getElementById('engineBadge'),
+        engineNoticeBar: document.getElementById('engineNoticeBar'),
+        btnEngineServer: document.getElementById('btnEngineServer'),
+        btnEngineLocal: document.getElementById('btnEngineLocal'),
+        btnAiSettings: document.getElementById('btnAiSettings'),
+        aiSettingsModal: document.getElementById('aiSettingsModal'),
+        btnCloseAiSettings: document.getElementById('btnCloseAiSettings'),
+        btnSaveAiSettings: document.getElementById('btnSaveAiSettings'),
+        inputCustomApiKey: document.getElementById('inputCustomApiKey'),
         // Auto-Generate Controls
         autoGenOnUpload: document.getElementById('autoGenOnUpload'),
         autoContextInput: document.getElementById('autoContextInput'),
@@ -1084,7 +1177,187 @@
         return bestKey;
       }
 
-      /** Menghasilkan Judul, Kata Kunci Ideal, dan Kategori secara otomatis untuk 1 item */
+      /* =========================================================================
+       * 5B. MESIN AI VISION SERVER (GEMINI 3 FLASH VISION)
+       * ========================================================================= */
+
+      /** Ekstraksi thumbnail base64 terkompresi dari file foto/video untuk dikirim ke AI Server */
+      function extractCompressedBase64(item) {
+        if (base64ThumbnailCache.has(item.id)) {
+          return Promise.resolve(base64ThumbnailCache.get(item.id));
+        }
+
+        const url = mediaUrlCache.get(item.id);
+        if (!url) return Promise.resolve(null);
+
+        return new Promise((resolve) => {
+          if (item.isVideo) {
+            const video = document.createElement('video');
+            video.preload = 'auto';
+            video.muted = true;
+            const timer = setTimeout(() => resolve(null), 3500);
+
+            video.onloadeddata = () => {
+              video.currentTime = Math.min(1.0, (video.duration || 2) / 2);
+            };
+
+            video.onseeked = () => {
+              clearTimeout(timer);
+              try {
+                const maxDim = 720;
+                let w = video.videoWidth || 640;
+                let h = video.videoHeight || 360;
+                if (w > maxDim || h > maxDim) {
+                  if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                  else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, w, h);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                const base64 = dataUrl.split(',')[1];
+                base64ThumbnailCache.set(item.id, base64);
+                resolve(base64);
+              } catch (e) {
+                resolve(null);
+              }
+            };
+
+            video.onerror = () => {
+              clearTimeout(timer);
+              resolve(null);
+            };
+            video.src = url;
+            return;
+          }
+
+          // Gambar (.jpg, .jpeg, .png)
+          const img = new Image();
+          const timer = setTimeout(() => resolve(null), 3500);
+
+          img.onload = () => {
+            clearTimeout(timer);
+            try {
+              const maxDim = 800;
+              let w = img.naturalWidth || 800;
+              let h = img.naturalHeight || 800;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              const base64 = dataUrl.split(',')[1];
+              base64ThumbnailCache.set(item.id, base64);
+              resolve(base64);
+            } catch (e) {
+              resolve(null);
+            }
+          };
+
+          img.onerror = () => {
+            clearTimeout(timer);
+            resolve(null);
+          };
+          img.src = url;
+        });
+      }
+
+      /** Memanggil API AI Server (Gemini 3 Flash Vision) dengan exponential backoff */
+      async function callGeminiVisionApi(item, base64Data, targetKwCount) {
+        const apiKey = state.customApiKey || "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const systemPrompt = `You are a world-class microstock keywording and metadata specialist for Adobe Stock, Shutterstock, and Freepik.
+Visually analyze the provided image or video frame with high precision:
+1. Title: Create an authentic, commercially attractive English title describing what is ACTUALLY seen in the image (subject, action, setting, lighting, mood). Length: 60-180 characters. NEVER include prohibited trademark names (e.g., Apple, Nike, Disney, Marvel, Sony, etc.) or words like "wide angle view", "photoshop", "watermark", "logo", "brand".
+2. Keywords: Produce an array of EXACTLY ${targetKwCount} relevant English keywords in order of buyer intent (primary subject first, then secondary objects, actions, setting, atmosphere, commercial concept). No trademarks, no duplicates.
+3. Category: Select the best Adobe Stock category number from '1' to '21' ('1' Animals, '2' Architecture, '3' Business, '4' Drinks, '7' Food, '8' Graphic Resources, '11' Landscapes, '12' Lifestyle, '14' Plants, '18' Sports, '19' Technology, '20' Transport, '21' Travel).
+4. ShutterstockCategory: Matching official Shutterstock category name.`;
+
+        const userPrompt = `Filename: "${item.filename}". Optional user topic hint: "${state.autoContext}". Focus Niche hint: "${state.autoNiche}".
+Please analyze the visual content of this image/frame and provide optimal microstock metadata in valid JSON.`;
+
+        const payload = {
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: userPrompt },
+                {
+                  inlineData: {
+                    mimeType: "image/jpeg",
+                    data: base64Data
+                  }
+                }
+              ]
+            }
+          ],
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                "title": { "type": "STRING" },
+                "keywords": {
+                  "type": "ARRAY",
+                  "items": { "type": "STRING" }
+                },
+                "category": { "type": "STRING" },
+                "shutterstockCategory": { "type": "STRING" }
+              },
+              "required": ["title", "keywords", "category", "shutterstockCategory"]
+            }
+          }
+        };
+
+        const retries = 3;
+        let delay = 1000;
+
+        for (let attempt = 0; attempt <= retries; attempt++) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+              if (res.status === 429 && attempt < retries) {
+                await new Promise((r) => setTimeout(r, delay));
+                delay *= 2;
+                continue;
+              }
+              throw new Error(`Server returned ${res.status}`);
+            }
+
+            const data = await res.json();
+            const textJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!textJson) throw new Error('Respon server kosong');
+
+            const parsed = JSON.parse(textJson);
+            return parsed;
+          } catch (err) {
+            if (attempt < retries) {
+              await new Promise((r) => setTimeout(r, delay));
+              delay *= 2;
+            } else {
+              throw err;
+            }
+          }
+        }
+      }
+
+      /** Menghasilkan Judul, Kata Kunci Ideal, dan Kategori secara otomatis untuk 1 item (Local Engine) */
       function buildGeneratedMetadata(item, visual) {
         const fileTokens = extractMeaningfulTokens(item.filename);
         const contextTokens = extractMeaningfulTokens(state.autoContext);
@@ -1175,9 +1448,8 @@
           }
         }
 
-        // 3. Penentuan Kategori Otomatis (Adobe Stock + pemetaan Shutterstock)
+        // 3. Penentuan Kategori Otomatis
         let adobeCategory = profile.adobeCategory;
-        // Jika fokus minuman terdeteksi khusus di dalam niche food, arahkan ke kategori 4 (Drinks)
         if (adobeCategory === '7' && combinedTokens.some((t) => ['coffee', 'tea', 'drink', 'milk', 'juice', 'cup', 'glass', 'espresso', 'latte', 'beverage'].includes(t))) {
           adobeCategory = '4';
         }
@@ -1191,7 +1463,7 @@
         };
       }
 
-      /** Menjalankan Generate Otomatis untuk satu item */
+      /** Menjalankan Generate Otomatis untuk satu item (AI Server dengan fallback ke Lokal) */
       async function autoGenerateForItem(item) {
         let visual = visualMetaCache.get(item.id);
         if (!visual) {
@@ -1199,6 +1471,34 @@
           visual = await analyzeMediaVisuals(url, item.isVideo, item.ext);
           visualMetaCache.set(item.id, visual);
         }
+
+        const targetCount = Math.min(MAX_IDEAL_KEYWORDS, Math.max(MIN_IDEAL_KEYWORDS, Number(state.autoKeywordCount) || 30));
+
+        // JIKA MENGGUNAKAN MODE SERVER (GEMINI 3 FLASH VISION)
+        if (state.engine === 'server') {
+          try {
+            const base64 = await extractCompressedBase64(item);
+            if (base64) {
+              const aiResult = await callGeminiVisionApi(item, base64, targetCount);
+              if (aiResult && aiResult.title) {
+                item.title = stripForbiddenFromText(aiResult.title, false);
+                const kwArray = Array.isArray(aiResult.keywords) ? aiResult.keywords : parseKeywords(aiResult.keywords);
+                item.keywords = kwArray
+                  .filter((kw) => detectForbiddenWords(kw).length === 0)
+                  .slice(0, targetCount)
+                  .join(', ');
+                item.category = String(aiResult.category || visual.adobeCategory || '8');
+                item.shutterstockCategory = aiResult.shutterstockCategory || getShutterstockCategory(item.category);
+                item.visualBadges = ['AI Server Vision', ...(visual.badges || [])];
+                return;
+              }
+            }
+          } catch (err) {
+            console.warn('Gagal panggil AI Server, menggunakan fallback mesin lokal:', err);
+          }
+        }
+
+        // CADANGAN / MODE LOKAL
         const generated = buildGeneratedMetadata(item, visual);
         item.title = generated.title;
         item.keywords = generated.keywords;
@@ -1210,20 +1510,24 @@
       /** Menjalankan Generate Otomatis untuk seluruh batch */
       async function autoGenerateAllItems() {
         if (state.items.length === 0) {
-          showToast('Tambahkan file terlebih dahulu untuk menjalankan Generate Otomatis.', 'warning');
+          showToast('Tambahkan file terlebih dahulu untuk menjalankan Generate.', 'warning');
           return;
         }
 
         el.btnGenerateAll.disabled = true;
         const originalHtml = el.btnGenerateAll.innerHTML;
-        el.btnGenerateAll.innerHTML = `<span>Memproses ${state.items.length} file...</span>`;
+        const total = state.items.length;
+        const modeLabel = state.engine === 'server' ? 'AI Server' : 'Lokal';
 
         try {
-          await Promise.all(state.items.map((item) => autoGenerateForItem(item)));
+          for (let i = 0; i < total; i++) {
+            el.btnGenerateAll.innerHTML = `<span>Memproses ${i + 1}/${total} via ${modeLabel}...</span>`;
+            await autoGenerateForItem(state.items[i]);
+            renderAllItems();
+            updateDashboardStats();
+          }
           saveToStorage(true);
-          renderAllItems();
-          updateDashboardStats();
-          showToast(`Metadata otomatis selesai digenerate untuk ${state.items.length} file!`, 'success');
+          showToast(`Metadata selesai digenerate untuk ${total} file via ${modeLabel}!`, 'success');
         } catch (err) {
           console.error('Gagal generate massal:', err);
           showToast('Terjadi kendala saat men-generate metadata.', 'error');
@@ -1242,6 +1546,8 @@
           try {
             const payload = {
               agency: state.agency,
+              engine: state.engine,
+              customApiKey: state.customApiKey,
               autoGenOnUpload: state.autoGenOnUpload,
               autoContext: state.autoContext,
               autoNiche: state.autoNiche,
@@ -1286,6 +1592,8 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             if (['adobe', 'shutterstock', 'freepik'].includes(parsed.agency)) state.agency = parsed.agency;
+            if (['server', 'local'].includes(parsed.engine)) state.engine = parsed.engine;
+            state.customApiKey = parsed.customApiKey || '';
             if (typeof parsed.autoGenOnUpload === 'boolean') state.autoGenOnUpload = parsed.autoGenOnUpload;
             state.autoContext = parsed.autoContext || '';
             state.autoNiche = parsed.autoNiche || 'auto';
@@ -1400,6 +1708,34 @@
       /* =========================================================================
        * 8. RENDER ANTARMUKA & PEMBARUAN VALIDASI REAL-TIME
        * ========================================================================= */
+
+      function syncEngineUI() {
+        const isServer = state.engine === 'server';
+
+        if (isServer) {
+          el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer';
+          el.btnEngineLocal.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          el.engineBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs';
+          el.engineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>AI Vision Server (Gemini 3 Flash)';
+          el.engineNoticeBar.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file dianalisis langsung oleh model server Gemini 3 Flash. Judul & kata kunci dihasilkan akurat berdasarkan objek visual nyata.</span>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>`;
+        } else {
+          el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          el.btnEngineLocal.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer';
+          el.engineBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+          el.engineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Mode Cepat (Lokal Offline)';
+          el.engineNoticeBar.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span><strong>Mode Lokal Aktif:</strong> Berjalan 100% di browser tanpa koneksi internet (analisis nama file & data piksel kanvas).</span>
+            </div>
+            <span class="text-[11px] font-semibold text-amber-700">Offline Engine</span>`;
+        }
+      }
 
       function syncAgencyUI() {
         el.agencyRadios.forEach((radio) => {
@@ -1823,6 +2159,7 @@
         }
         mediaUrlCache.clear();
         visualMetaCache.clear();
+        base64ThumbnailCache.clear();
 
         state.items = [];
         state.autoContext = '';
@@ -1891,6 +2228,34 @@
           if (e.dataTransfer && e.dataTransfer.files) {
             handleFilesAdded(e.dataTransfer.files);
           }
+        });
+
+        // Kontrol Mesin (Server vs Local)
+        el.btnEngineServer.addEventListener('click', () => {
+          state.engine = 'server';
+          syncEngineUI();
+          saveToStorage(true);
+          showToast('Beralih ke Mesin AI Vision Server (Akurasi Tinggi).', 'info');
+        });
+
+        el.btnEngineLocal.addEventListener('click', () => {
+          state.engine = 'local';
+          syncEngineUI();
+          saveToStorage(true);
+          showToast('Beralih ke Mesin Lokal Offline.', 'info');
+        });
+
+        // Modal Pengaturan AI Server
+        el.btnAiSettings.addEventListener('click', () => {
+          el.inputCustomApiKey.value = state.customApiKey || '';
+          openModal(el.aiSettingsModal);
+        });
+        el.btnCloseAiSettings.addEventListener('click', () => closeModal(el.aiSettingsModal));
+        el.btnSaveAiSettings.addEventListener('click', () => {
+          state.customApiKey = el.inputCustomApiKey.value.trim();
+          saveToStorage(true);
+          closeModal(el.aiSettingsModal);
+          showToast('Pengaturan koneksi AI Server disimpan.', 'success');
         });
 
         // Kontrol Panel Generate Otomatis
@@ -2080,7 +2445,7 @@
           closeModal(el.mediaModal);
         });
 
-        [el.resetModal, el.csvPreviewModal, el.forbiddenModal, el.mediaModal].forEach((modal) => {
+        [el.resetModal, el.csvPreviewModal, el.forbiddenModal, el.mediaModal, el.aiSettingsModal].forEach((modal) => {
           modal.addEventListener('click', (e) => {
             if (e.target === modal) {
               if (modal === el.mediaModal) el.mediaModalBody.innerHTML = '';
@@ -2096,6 +2461,7 @@
             closeModal(el.csvPreviewModal);
             closeModal(el.forbiddenModal);
             closeModal(el.mediaModal);
+            closeModal(el.aiSettingsModal);
           }
         });
       }
@@ -2116,6 +2482,7 @@
           (w) => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(w)}</span>`
         ).join('');
 
+        syncEngineUI();
         syncAgencyUI();
         renderAllItems();
         updateDashboardStats();
