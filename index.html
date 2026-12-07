@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetaZall — Generator Otomatis CSV Metadata Microstock</title>
+
+  <!-- Font Inter (dengan fallback font sistem untuk penggunaan offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            },
+          },
+        },
+      };
+    }
+  </script>
+</head>
+<body class="bg-gradient-to-b from-sky-50 via-white to-sky-50/60 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- ==================== HEADER / NAVBAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identitas Aplikasi -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-200 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">
+              Meta<span class="text-sky-600">Zall</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 border border-sky-200">
+              Auto-Generator • 100% Lokal
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Pembuat CSV Metadata Microstock Otomatis di Browser</p>
+        </div>
+      </div>
+
+      <!-- Status & Aksi Cepat -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Indikator Simpan Otomatis -->
+        <div id="autosaveBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="autosaveText">Tersimpan otomatis</span>
+        </div>
+
+        <!-- Penghitung File -->
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span><strong id="headerFileCount">0</strong> / 50 File</span>
+        </div>
+
+        <!-- Tombol Lihat Daftar Kata Terlarang -->
+        <button id="btnShowForbiddenList" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          <span class="hidden md:inline">Kata Terlarang</span>
+        </button>
+
+        <!-- Tombol Reset Data -->
+        <button id="btnResetBatch" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Hapus Batch / Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- BARIS ATAS: AREA UPLOAD & EKSPOR CSV -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Area Drag-and-Drop File (7 kolom) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-sky-100 shadow-sm p-5 flex flex-col justify-between">
+        <div class="mb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs font-bold">1</span>
+            Pilih atau Tarik File Aset
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Mendukung <strong>.jpg, .jpeg, .png, .mp4</strong> (Maks. 50 file/batch). Metadata langsung digenerate otomatis di browser Anda.</p>
+        </div>
+
+        <!-- Zona Drop -->
+        <div id="dropZone" tabindex="0" role="button" aria-label="Area unggah file drag and drop" class="relative group border-2 border-dashed border-sky-300 hover:border-sky-500 bg-sky-50/50 hover:bg-sky-50 rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center min-h-[155px]">
+          <input id="fileInput" type="file" multiple accept=".jpg,.jpeg,.png,.mp4,image/jpeg,image/png,video/mp4" class="hidden" />
+          <div class="w-12 h-12 rounded-2xl bg-white text-sky-600 border border-sky-200 shadow-sm flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">
+            Tarik & lepaskan file ke sini, atau <span class="text-sky-600 underline decoration-sky-400">klik untuk memilih file</span>
+          </p>
+          <p class="text-xs text-slate-500 mt-1">
+            JPG, JPEG, PNG, MP4 • 100% offline & privat (tanpa upload ke server)
+          </p>
+        </div>
+
+        <!-- Ringkasan Validasi Real-Time -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2.5">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total File</p>
+            <p id="statTotal" class="text-lg font-extrabold text-slate-800 mt-0.5">0 <span class="text-xs font-normal text-slate-400">/50</span></p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 px-3 py-2.5">
+            <p class="text-[11px] font-medium text-emerald-700 uppercase tracking-wide">Siap Ekspor</p>
+            <p id="statReady" class="text-lg font-extrabold text-emerald-700 mt-0.5">0</p>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 px-3 py-2.5">
+            <p class="text-[11px] font-medium text-amber-700 uppercase tracking-wide">Perlu Cek</p>
+            <p id="statWarning" class="text-lg font-extrabold text-amber-700 mt-0.5">0</p>
+          </div>
+          <div class="rounded-xl bg-rose-50/70 border border-rose-200/80 px-3 py-2.5">
+            <p class="text-[11px] font-medium text-rose-700 uppercase tracking-wide">Isu Merek/Batas</p>
+            <p id="statDanger" class="text-lg font-extrabold text-rose-700 mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Ekspor CSV Multi-Agensi (5 kolom) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-sky-100 shadow-sm p-5 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 inline-flex items-center justify-center text-xs font-bold">2</span>
+            Ekspor CSV Multi-Agensi
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Format <strong>UTF-8 + BOM</strong> siap buka langsung di Microsoft Excel.</p>
+
+          <!-- Pilihan Agensi -->
+          <div class="grid grid-cols-1 gap-2.5 mt-4" id="agencySelectorGroup">
+            <label class="agency-option flex items-start gap-3 p-3 rounded-xl border-2 border-sky-500 bg-sky-50/70 cursor-pointer transition">
+              <input type="radio" name="agencyFormat" value="adobe" checked class="mt-0.5 accent-sky-600 w-4 h-4" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900">Adobe Stock</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">5 Kolom</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">Filename, Title, Keywords, Category, Releases</p>
+              </div>
+            </label>
+
+            <label class="agency-option flex items-start gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-sky-300 bg-white cursor-pointer transition">
+              <input type="radio" name="agencyFormat" value="shutterstock" class="mt-0.5 accent-sky-600 w-4 h-4" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900">Shutterstock</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">6 Kolom</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">Filename, Description, Keywords, Categories, Editorial, Mature Content</p>
+              </div>
+            </label>
+
+            <label class="agency-option flex items-start gap-3 p-3 rounded-xl border-2 border-slate-200 hover:border-sky-300 bg-white cursor-pointer transition">
+              <input type="radio" name="agencyFormat" value="freepik" class="mt-0.5 accent-sky-600 w-4 h-4" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900">Freepik</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">5 Kolom</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">File name, Title, Keywords, Prompt, Model</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tombol Ekspor -->
+        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+          <button id="btnPreviewCsv" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Pratinjau CSV
+          </button>
+          <button id="btnExportCsv" type="button" class="flex-[1.4] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md shadow-sky-200 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Unduh File CSV
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL GENERATE OTOMATIS ==================== -->
+    <section class="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-50 via-blue-50/70 to-sky-50 px-5 py-4 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Generate Metadata Otomatis (Smart Local Engine)</h2>
+            <p class="text-xs text-slate-500">Menganalisis nama file (ID/EN), warna dominan, pencahayaan, orientasi & tipe media untuk menghasilkan judul, 15–49 kata kunci bebas merek dagang, dan kategori secara instan.</p>
+          </div>
+        </div>
+
+        <!-- Toggle Otomatis Saat Upload -->
+        <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-sky-200 cursor-pointer select-none shrink-0">
+          <input id="autoGenOnUpload" type="checkbox" checked class="w-4 h-4 accent-sky-600 rounded cursor-pointer" />
+          <span class="text-xs font-semibold text-slate-700">Otomatis saat file masuk</span>
+        </label>
+      </div>
+
+      <div class="p-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <!-- Tema / Konteks Batch (Opsional) -->
+          <div class="md:col-span-5">
+            <label for="autoContextInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Tema / Konteks Tambahan <span class="font-normal text-slate-400">(Opsional — bantu jika nama file berupa angka)</span>
+            </label>
+            <input
+              id="autoContextInput"
+              type="text"
+              placeholder="Misal: kopi susu kafe, pantai senja, kantor modern, batik..."
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition"
+            />
+          </div>
+
+          <!-- Preset Niche -->
+          <div class="md:col-span-3">
+            <label for="autoNicheSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Fokus Niche / Kategori</label>
+            <select id="autoNicheSelect" class="w-full px-3 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+              <option value="auto">Otomatis (Deteksi Pintar)</option>
+              <option value="nature">Alam & Pemandangan</option>
+              <option value="business">Bisnis & Kantor</option>
+              <option value="food">Makanan & Minuman</option>
+              <option value="technology">Teknologi & Digital</option>
+              <option value="lifestyle">Gaya Hidup & Orang</option>
+              <option value="architecture">Bangunan & Arsitektur</option>
+              <option value="graphic">Grafis & Latar Belakang</option>
+              <option value="animals">Hewan & Satwa</option>
+              <option value="plants">Tanaman & Bunga</option>
+              <option value="sports">Olahraga & Kebugaran</option>
+              <option value="travel">Wisata & Perjalanan</option>
+              <option value="transport">Transportasi & Jalan</option>
+            </select>
+          </div>
+
+          <!-- Target Jumlah Kata Kunci -->
+          <div class="md:col-span-2">
+            <label for="autoKeywordCount" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Target Kata Kunci: <span id="autoKeywordCountLabel" class="text-sky-600 font-extrabold">30</span>
+            </label>
+            <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center">
+              <input id="autoKeywordCount" type="range" min="18" max="45" value="30" class="w-full accent-sky-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Tombol Generate Semua -->
+          <div class="md:col-span-2">
+            <button id="btnGenerateAll" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md shadow-sky-200 transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Generate Semua</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DAFTAR HASIL METADATA ==================== -->
+    <section class="space-y-4">
+      <!-- Toolbar Ringkas -->
+      <div class="bg-white rounded-2xl border border-sky-100 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold text-slate-900">Daftar Metadata Batch</h2>
+          <span id="visibleCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">0 item</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Pencarian -->
+          <div class="relative flex-1 sm:flex-none sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="searchInput" type="text" placeholder="Cari file, judul, atau kata kunci..." class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white" />
+          </div>
+
+          <!-- Filter Status -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1" id="filterButtons">
+            <button data-filter="all" type="button" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm transition cursor-pointer">Semua</button>
+            <button data-filter="issues" type="button" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Perlu Cek</button>
+            <button data-filter="ready" type="button" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">Siap Ekspor</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="bg-white rounded-2xl border border-dashed border-sky-200 p-10 sm:p-14 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center mb-4 border border-sky-100">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">Belum Ada File di Dalam Batch</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto mt-1.5">
+          Tarik foto (<strong>.jpg, .jpeg, .png</strong>) atau video (<strong>.mp4</strong>) Anda ke area unggah di atas. MetaZall akan langsung men-generate judul, kata kunci ideal, dan kategori secara otomatis.
+        </p>
+        <div class="mt-5">
+          <button id="btnEmptyChoose" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-sm transition cursor-pointer">
+            Pilih File dari Komputer
+          </button>
+        </div>
+      </div>
+
+      <!-- Kontainer Kartu File -->
+      <div id="itemsContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-10 border-t border-sky-100 bg-white/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>MetaZall</strong> — Generator otomatis metadata microstock 100% client-side di browser Anda.</p>
+      <p>Validasi Real-Time: Judul ≤ 200 karakter • Kata Kunci 15–49 kata • Bebas Merek Dagang</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL KONFIRMASI RESET ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Hapus Seluruh Batch & Reset Data?</h3>
+          <p class="text-sm text-slate-500 mt-1">
+            Semua file dan metadata yang tersimpan otomatis di browser akan dihapus permanen. Pastikan Anda sudah mengunduh CSV jika masih dibutuhkan.
+          </p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button id="btnCancelReset" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="btnConfirmReset" type="button" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Ya, Hapus Semua
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU CSV ==================== -->
+  <div id="csvPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-sky-100 overflow-hidden">
+      <div class="px-5 py-4 bg-sky-50 border-b border-sky-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="csvPreviewTitle" class="text-base font-bold text-slate-900">Pratinjau Output CSV</h3>
+          <p id="csvPreviewSubtitle" class="text-xs text-slate-500 mt-0.5">Format UTF-8 dengan BOM siap buka di Microsoft Excel</p>
+        </div>
+        <button id="btnCloseCsvPreview" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-sky-100 hover:text-slate-800 transition cursor-pointer" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-auto flex-1 bg-slate-50">
+        <pre id="csvPreviewContent" class="text-xs font-mono text-slate-800 bg-white p-4 rounded-xl border border-slate-200 whitespace-pre-wrap break-all leading-relaxed"></pre>
+      </div>
+      <div class="px-5 py-3.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span id="csvPreviewWarnNote" class="text-xs text-amber-600 font-medium"></span>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyCsvText" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
+            Salin Teks CSV
+          </button>
+          <button id="btnDownloadFromPreview" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition cursor-pointer">
+            Unduh Sekarang (.csv)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DAFTAR KATA TERLARANG ==================== -->
+  <div id="forbiddenModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[82vh] flex flex-col shadow-2xl border border-sky-100 overflow-hidden">
+      <div class="px-5 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Daftar Kata Berisiko Merek Dagang & Terlarang</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Generate Otomatis akan menyaring kata-kata berikut secara otomatis dan validasi real-time akan memperingatkan jika muncul.</p>
+        </div>
+        <button id="btnCloseForbiddenModal" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-amber-100 transition cursor-pointer" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-auto flex-1">
+        <div id="forbiddenWordsTagList" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button id="btnOkForbiddenModal" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition cursor-pointer">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU MEDIA (LIGHTBOX) ==================== -->
+  <div id="mediaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <p id="mediaModalTitle" class="text-sm font-bold text-slate-800 truncate"></p>
+        <button id="btnCloseMediaModal" type="button" class="p-1.5 rounded-xl text-slate-500 hover:bg-slate-200 transition cursor-pointer" aria-label="Tutup pratinjau">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="mediaModalBody" class="p-4 bg-slate-900 flex items-center justify-center max-h-[72vh] overflow-hidden"></div>
+    </div>
+  </div>
+
+  <!-- ==================== KONTAINER NOTIFIKASI TOAST ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT APLIKASI METAZALL ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. KONSTANTA, KATEGORI & KAMUS MESIN GENERATE OTOMATIS
+       * ========================================================================= */
+      const STORAGE_KEY = 'metazall_v2_auto_state';
+      const MAX_FILES = 50;
+      const MAX_TITLE_CHARS = 200;
+      const MIN_IDEAL_KEYWORDS = 15;
+      const MAX_IDEAL_KEYWORDS = 49;
+      const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.mp4'];
+
+      // 21 Kategori Resmi Adobe Stock beserta pemetaan Shutterstock
+      const ADOBE_CATEGORIES = [
+        { id: '1',  name: '1 - Animals',                     shutterstock: 'Animals/Wildlife' },
+        { id: '2',  name: '2 - Buildings and Architecture',  shutterstock: 'Buildings/Landmarks' },
+        { id: '3',  name: '3 - Business',                    shutterstock: 'Business/Finance' },
+        { id: '4',  name: '4 - Drinks',                      shutterstock: 'Food and Drink' },
+        { id: '5',  name: '5 - The Environment',             shutterstock: 'Nature' },
+        { id: '6',  name: '6 - States of Mind',              shutterstock: 'Abstract' },
+        { id: '7',  name: '7 - Food',                        shutterstock: 'Food and Drink' },
+        { id: '8',  name: '8 - Graphic Resources',           shutterstock: 'Backgrounds/Textures' },
+        { id: '9',  name: '9 - Hobbies and Leisure',         shutterstock: 'Arts' },
+        { id: '10', name: '10 - Industry',                   shutterstock: 'Industrial' },
+        { id: '11', name: '11 - Landscapes',                 shutterstock: 'Nature' },
+        { id: '12', name: '12 - Lifestyle',                  shutterstock: 'People' },
+        { id: '13', name: '13 - People',                     shutterstock: 'People' },
+        { id: '14', name: '14 - Plants and Flowers',         shutterstock: 'Nature' },
+        { id: '15', name: '15 - Culture and Religion',       shutterstock: 'Religion' },
+        { id: '16', name: '16 - Science',                    shutterstock: 'Science' },
+        { id: '17', name: '17 - Social Issues',              shutterstock: 'Healthcare/Medical' },
+        { id: '18', name: '18 - Sports',                     shutterstock: 'Sports/Recreation' },
+        { id: '19', name: '19 - Technology',                 shutterstock: 'Technology' },
+        { id: '20', name: '20 - Transport',                  shutterstock: 'Transportation' },
+        { id: '21', name: '21 - Travel',                     shutterstock: 'Parks/Outdoor' }
+      ];
+
+      // Daftar kata berisiko merek dagang / hak cipta
+      const FORBIDDEN_WORDS = [
+        'Nike', 'Adidas', 'Puma', 'Reebok', 'Under Armour', 'New Balance',
+        'Apple', 'iPhone', 'iPad', 'MacBook', 'AirPods', 'iOS', 'Samsung', 'Galaxy',
+        'Sony', 'PlayStation', 'Nintendo', 'Xbox', 'Microsoft', 'Windows',
+        'Google', 'Android', 'YouTube', 'Facebook', 'Instagram', 'TikTok', 'WhatsApp', 'Meta', 'Twitter',
+        'Disney', 'Mickey Mouse', 'Marvel', 'Avengers', 'Spider-Man', 'Spiderman', 'Batman', 'Superman',
+        'Star Wars', 'Harry Potter', 'Pokemon', 'Hello Kitty', 'Barbie', 'Lego',
+        'Coca-Cola', 'Coca Cola', 'Pepsi', 'Starbucks', 'McDonald\'s', 'McDonalds', 'KFC', 'Red Bull', 'Nestle',
+        'Tesla', 'Toyota', 'Honda', 'BMW', 'Mercedes', 'Mercedes-Benz', 'Ferrari', 'Lamborghini', 'Porsche', 'Ford',
+        'Gucci', 'Louis Vuitton', 'Chanel', 'Prada', 'Dior', 'Rolex', 'Hermes', 'Zara',
+        'Netflix', 'Amazon', 'Adobe', 'Photoshop', 'Illustrator', 'Visa', 'Mastercard', 'PayPal',
+        'Olympic', 'Olympics', 'FIFA', 'NBA', 'NASA', 'FBI', 'CIA',
+        'Santa', 'Santa Claus', 'Eiffel Tower', 'Hollywood', 'Red Cross',
+        'Logo', 'Trademark', 'Copyright', 'Watermark', 'Brand'
+      ];
+
+      const FORBIDDEN_REGEX_LIST = FORBIDDEN_WORDS.map((word) => {
+        const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return { word, regex: new RegExp(`\\b${escaped}\\b`, 'i') };
+      });
+
+      // Kata teknis kamera / awalan file sampah yang diabaikan saat membaca nama file
+      const NOISE_TOKENS = new Set([
+        'img', 'dsc', 'dcim', 'pxl', 'vid', 'mov', 'mp4', 'jpg', 'jpeg', 'png', 'raw', 'cr2', 'nef',
+        'dji', 'gopro', 'wa', 'whatsapp', 'screenshot', 'screen', 'capture', 'photo', 'pic', 'image',
+        'video', 'clip', 'file', 'untitled', 'final', 'edit', 'edited', 'copy', 'new', 'v1', 'v2', 'hd', '4k'
+      ]);
+
+      // Kamus otomatis Bahasa Indonesia -> Bahasa Inggris untuk nama file & konteks lokal
+      const ID_TO_EN = {
+        alam: 'nature', pemandangan: 'landscape', gunung: 'mountain', bukit: 'hill', lembah: 'valley',
+        hutan: 'forest', tropis: 'tropical', pohon: 'tree', daun: 'leaf', bunga: 'flower', tanaman: 'plant',
+        taman: 'garden', kebun: 'plantation', sawah: 'rice field', padi: 'paddy', rumput: 'grass',
+        pantai: 'beach', laut: 'ocean', ombak: 'wave', pulau: 'island', sungai: 'river', danau: 'lake',
+        air: 'water', terjun: 'waterfall', langit: 'sky', awan: 'cloud', hujan: 'rain', kabut: 'mist',
+        matahari: 'sun', senja: 'sunset', sore: 'sunset', pagi: 'morning', fajar: 'sunrise', malam: 'night',
+        cahaya: 'light', sinar: 'sunlight', bayangan: 'shadow', api: 'fire', asap: 'smoke',
+        kopi: 'coffee', teh: 'tea', susu: 'milk', minuman: 'drink', jus: 'juice', es: 'iced', gelas: 'glass', cangkir: 'cup',
+        makanan: 'food', kuliner: 'culinary', nasi: 'rice', goreng: 'fried', sate: 'satay', mie: 'noodle',
+        roti: 'bread', kue: 'cake', buah: 'fruit', sayur: 'vegetable', dapur: 'kitchen', restoran: 'restaurant', kafe: 'cafe',
+        kantor: 'office', kerja: 'work', bisnis: 'business', meja: 'desk', rapat: 'meeting', tim: 'team',
+        laptop: 'laptop', komputer: 'computer', kode: 'coding', digital: 'digital', teknologi: 'technology',
+        jaringan: 'network', data: 'data', server: 'server', layar: 'screen', ponsel: 'smartphone',
+        kota: 'city', gedung: 'building', rumah: 'house', bangunan: 'architecture', jembatan: 'bridge',
+        jalan: 'street', jalanan: 'road', lampu: 'street light', interior: 'interior', kamar: 'room', ruang: 'space',
+        mobil: 'car', motor: 'motorcycle', sepeda: 'bicycle', kereta: 'train', pesawat: 'airplane', kapal: 'boat', perahu: 'boat',
+        orang: 'people', pria: 'man', wanita: 'woman', anak: 'child', keluarga: 'family', teman: 'friends',
+        senyum: 'smile', potret: 'portrait', tangan: 'hand', berjalan: 'walking', duduk: 'sitting', santai: 'relaxing',
+        olahraga: 'sport', lari: 'running', gym: 'fitness', renang: 'swimming', bola: 'ball', yoga: 'yoga',
+        hewan: 'animal', kucing: 'cat', anjing: 'dog', burung: 'bird', ikan: 'fish', kupu: 'butterfly', satwa: 'wildlife',
+        wisata: 'travel', liburan: 'vacation', perjalanan: 'journey', petualangan: 'adventure', kemah: 'camping', tenda: 'tent',
+        batik: 'traditional pattern', budaya: 'culture', tradisional: 'traditional', seni: 'art', lukisan: 'painting',
+        abstrak: 'abstract', latar: 'background', tekstur: 'texture', pola: 'pattern', desain: 'design', grafis: 'graphic',
+        ikon: 'icon', ilustrasi: 'illustration', vektor: 'vector', minimalis: 'minimalist', modern: 'modern', estetis: 'aesthetic',
+        merah: 'red', biru: 'blue', hijau: 'green', kuning: 'yellow', putih: 'white', hitam: 'black', emas: 'golden', oranye: 'orange', ungu: 'purple', coklat: 'brown'
+      };
+
+      // Basis pengetahuan klaster niche microstock (kategori, pemicu kata, frasa judul, & bank keyword komersial)
+      const NICHE_PROFILES = {
+        nature: {
+          adobeCategory: '11',
+          triggers: ['nature', 'landscape', 'mountain', 'forest', 'beach', 'ocean', 'sea', 'river', 'lake', 'waterfall', 'sky', 'cloud', 'sunset', 'sunrise', 'morning', 'mist', 'fog', 'valley', 'hill', 'island', 'rice', 'paddy', 'tropical', 'wilderness', 'rain', 'horizon', 'scenic', 'outdoor', 'environment'],
+          titleLead: 'Scenic natural landscape',
+          keywords: ['nature', 'landscape', 'scenic', 'outdoor', 'environment', 'natural', 'view', 'horizon', 'wilderness', 'peaceful', 'tranquil', 'beauty', 'daylight', 'atmosphere', 'fresh', 'earth', 'ecology', 'panorama', 'travel', 'background', 'sunlight', 'calm', 'serene', 'countryside', 'season', 'organic', 'explore', 'freedom']
+        },
+        business: {
+          adobeCategory: '3',
+          triggers: ['business', 'office', 'work', 'workspace', 'desk', 'meeting', 'team', 'teamwork', 'corporate', 'finance', 'startup', 'laptop', 'freelancer', 'strategy', 'chart', 'success', 'career', 'manager', 'professional', 'entrepreneur', 'document', 'planning'],
+          titleLead: 'Modern business workspace',
+          keywords: ['business', 'office', 'workspace', 'professional', 'corporate', 'modern', 'work', 'productivity', 'career', 'success', 'finance', 'strategy', 'planning', 'management', 'startup', 'entrepreneur', 'teamwork', 'desk', 'remote work', 'organization', 'growth', 'concept', 'company', 'marketing', 'minimalist', 'clean', 'executive', 'economy']
+        },
+        food: {
+          adobeCategory: '7',
+          triggers: ['food', 'drink', 'coffee', 'tea', 'milk', 'cafe', 'restaurant', 'culinary', 'meal', 'breakfast', 'lunch', 'dinner', 'dish', 'rice', 'noodle', 'bread', 'cake', 'dessert', 'fruit', 'vegetable', 'kitchen', 'cooking', 'delicious', 'cup', 'glass', 'juice', 'bakery', 'snack', 'satay', 'salad', 'espresso', 'latte'],
+          titleLead: 'Fresh culinary gourmet presentation',
+          keywords: ['food', 'culinary', 'fresh', 'delicious', 'gourmet', 'tasty', 'nutrition', 'healthy', 'ingredient', 'dining', 'restaurant', 'cafe', 'cuisine', 'meal', 'homemade', 'organic', 'appetizing', 'menu', 'table', 'plate', 'flavor', 'cooking', 'diet', 'lifestyle', 'closeup', 'beverage', 'snack', 'artisan']
+        },
+        technology: {
+          adobeCategory: '19',
+          triggers: ['technology', 'tech', 'digital', 'computer', 'coding', 'code', 'software', 'network', 'data', 'server', 'cyber', 'ai', 'future', 'futuristic', 'circuit', 'smartphone', 'screen', 'device', 'innovation', 'internet', 'electronic', 'robot', 'virtual', 'analytics'],
+          titleLead: 'Modern digital technology concept',
+          keywords: ['technology', 'digital', 'innovation', 'future', 'futuristic', 'modern', 'data', 'network', 'connection', 'internet', 'cyber', 'computing', 'software', 'electronic', 'device', 'science', 'smart', 'information', 'system', 'communication', 'global', 'virtual', 'analytics', 'cybersecurity', 'automation', 'abstract', 'business', 'screen']
+        },
+        lifestyle: {
+          adobeCategory: '12',
+          triggers: ['people', 'lifestyle', 'person', 'man', 'woman', 'child', 'family', 'friends', 'portrait', 'smile', 'happy', 'hand', 'walking', 'sitting', 'relaxing', 'home', 'living', 'casual', 'fashion', 'wellness', 'daily', 'morning', 'coffee', 'leisure', 'hobby'],
+          titleLead: 'Authentic everyday lifestyle moment',
+          keywords: ['lifestyle', 'people', 'authentic', 'casual', 'everyday', 'modern', 'happy', 'happiness', 'positive', 'relaxing', 'leisure', 'comfort', 'home', 'wellness', 'moment', 'living', 'activity', 'real', 'human', 'contemporary', 'candid', 'expression', 'harmony', 'balance', 'daylight', 'indoor', 'natural', 'urban']
+        },
+        architecture: {
+          adobeCategory: '2',
+          triggers: ['architecture', 'building', 'city', 'urban', 'skyline', 'street', 'house', 'home', 'bridge', 'tower', 'interior', 'room', 'facade', 'structure', 'construction', 'downtown', 'window', 'roof', 'minimal', 'concrete', 'glass', 'cityscape'],
+          titleLead: 'Contemporary urban architecture view',
+          keywords: ['architecture', 'building', 'urban', 'city', 'cityscape', 'structure', 'modern', 'design', 'exterior', 'facade', 'construction', 'geometry', 'perspective', 'downtown', 'street', 'metropolis', 'landmark', 'real estate', 'property', 'engineering', 'contemporary', 'skyline', 'development', 'district', 'lines', 'symmetry', 'concrete', 'view']
+        },
+        graphic: {
+          adobeCategory: '8',
+          triggers: ['abstract', 'background', 'texture', 'pattern', 'design', 'graphic', 'vector', 'illustration', 'icon', 'minimalist', 'gradient', 'wallpaper', 'backdrop', 'art', 'creative', 'shape', 'geometric', 'aesthetic', 'template', 'banner', 'surface', 'batik', 'traditional', 'isolated'],
+          titleLead: 'Creative abstract graphic background',
+          keywords: ['background', 'abstract', 'texture', 'pattern', 'design', 'graphic', 'creative', 'backdrop', 'wallpaper', 'modern', 'art', 'minimalist', 'style', 'surface', 'aesthetic', 'decoration', 'geometric', 'concept', 'template', 'copy space', 'element', 'composition', 'visual', 'clean', 'artistic', 'trendy', 'contemporary', 'illustration']
+        },
+        animals: {
+          adobeCategory: '1',
+          triggers: ['animal', 'animals', 'wildlife', 'cat', 'dog', 'bird', 'fish', 'butterfly', 'pet', 'horse', 'lion', 'tiger', 'monkey', 'insect', 'fauna', 'fur', 'feather', 'wing', 'zoo', 'farm'],
+          titleLead: 'Natural wildlife and animal portrait',
+          keywords: ['animal', 'wildlife', 'nature', 'fauna', 'creature', 'natural', 'wild', 'habitat', 'portrait', 'closeup', 'outdoor', 'cute', 'beauty', 'ecology', 'environment', 'species', 'living', 'biodiversity', 'domestic', 'pet', 'freedom', 'detail', 'focus', 'mammal', 'conservation', 'life', 'park', 'background']
+        },
+        plants: {
+          adobeCategory: '14',
+          triggers: ['plant', 'plants', 'flower', 'flowers', 'leaf', 'leaves', 'tree', 'trees', 'botanical', 'garden', 'blossom', 'petal', 'floral', 'green', 'foliage', 'succulent', 'grass', 'branch', 'seed', 'herb', 'organic'],
+          titleLead: 'Fresh botanical plant and foliage',
+          keywords: ['plant', 'botanical', 'nature', 'leaf', 'foliage', 'green', 'floral', 'flower', 'garden', 'fresh', 'organic', 'growth', 'natural', 'bloom', 'spring', 'summer', 'ecology', 'environment', 'flora', 'closeup', 'macro', 'garden', 'petal', 'tropical', 'life', 'vitality', 'calm', 'background']
+        },
+        sports: {
+          adobeCategory: '18',
+          triggers: ['sport', 'sports', 'fitness', 'running', 'runner', 'gym', 'workout', 'exercise', 'athlete', 'training', 'yoga', 'swimming', 'football', 'soccer', 'basketball', 'cycling', 'active', 'health', 'marathon'],
+          titleLead: 'Dynamic sports and active fitness scene',
+          keywords: ['sport', 'fitness', 'active', 'exercise', 'workout', 'training', 'healthy', 'lifestyle', 'athlete', 'energy', 'motion', 'action', 'strength', 'endurance', 'wellness', 'activity', 'motivation', 'challenge', 'dynamic', 'performance', 'health', 'recreation', 'outdoor', 'speed', 'power', 'fit', 'body', 'movement']
+        },
+        travel: {
+          adobeCategory: '21',
+          triggers: ['travel', 'vacation', 'holiday', 'trip', 'journey', 'adventure', 'tourism', 'tourist', 'destination', 'camping', 'tent', 'hiking', 'explore', 'luggage', 'resort', 'hotel', 'summer', 'paradise'],
+          titleLead: 'Inspiring travel destination view',
+          keywords: ['travel', 'vacation', 'tourism', 'destination', 'adventure', 'journey', 'explore', 'holiday', 'trip', 'wanderlust', 'scenic', 'outdoor', 'discovery', 'freedom', 'summer', 'leisure', 'getaway', 'experience', 'landmark', 'nature', 'lifestyle', 'relaxation', 'culture', 'view', 'guide', 'world', 'sightseeing', 'paradise']
+        },
+        transport: {
+          adobeCategory: '20',
+          triggers: ['transport', 'transportation', 'car', 'road', 'highway', 'traffic', 'motorcycle', 'bicycle', 'train', 'airplane', 'flight', 'boat', 'ship', 'truck', 'logistics', 'delivery', 'vehicle', 'commute', 'drive'],
+          titleLead: 'Modern transportation and mobility scene',
+          keywords: ['transport', 'transportation', 'vehicle', 'mobility', 'road', 'travel', 'commute', 'traffic', 'highway', 'logistics', 'journey', 'speed', 'motion', 'urban', 'infrastructure', 'route', 'drive', 'modern', 'transit', 'street', 'delivery', 'shipping', 'way', 'city', 'asphalt', 'movement', 'connection', 'industry']
+        }
+      };
+
+      /* =========================================================================
+       * 2. STATE APLIKASI
+       * ========================================================================= */
+      let state = {
+        agency: 'adobe',
+        autoGenOnUpload: true,
+        autoContext: '',
+        autoNiche: 'auto',
+        autoKeywordCount: 30,
+        items: []
+      };
+
+      const mediaUrlCache = new Map();
+      const visualMetaCache = new Map();
+      let currentFilter = 'all';
+      let currentSearch = '';
+      let saveTimeout = null;
+
+      /* =========================================================================
+       * 3. REFERENSI ELEMEN DOM
+       * ========================================================================= */
+      const el = {
+        dropZone: document.getElementById('dropZone'),
+        fileInput: document.getElementById('fileInput'),
+        itemsContainer: document.getElementById('itemsContainer'),
+        emptyState: document.getElementById('emptyState'),
+        headerFileCount: document.getElementById('headerFileCount'),
+        visibleCountBadge: document.getElementById('visibleCountBadge'),
+        statTotal: document.getElementById('statTotal'),
+        statReady: document.getElementById('statReady'),
+        statWarning: document.getElementById('statWarning'),
+        statDanger: document.getElementById('statDanger'),
+        autosaveText: document.getElementById('autosaveText'),
+        // Auto-Generate Controls
+        autoGenOnUpload: document.getElementById('autoGenOnUpload'),
+        autoContextInput: document.getElementById('autoContextInput'),
+        autoNicheSelect: document.getElementById('autoNicheSelect'),
+        autoKeywordCount: document.getElementById('autoKeywordCount'),
+        autoKeywordCountLabel: document.getElementById('autoKeywordCountLabel'),
+        btnGenerateAll: document.getElementById('btnGenerateAll'),
+        // Export & Actions
+        btnExportCsv: document.getElementById('btnExportCsv'),
+        btnPreviewCsv: document.getElementById('btnPreviewCsv'),
+        btnResetBatch: document.getElementById('btnResetBatch'),
+        btnEmptyChoose: document.getElementById('btnEmptyChoose'),
+        searchInput: document.getElementById('searchInput'),
+        filterButtons: document.querySelectorAll('.filter-btn'),
+        agencyRadios: document.querySelectorAll('input[name="agencyFormat"]'),
+        // Modals
+        resetModal: document.getElementById('resetModal'),
+        btnCancelReset: document.getElementById('btnCancelReset'),
+        btnConfirmReset: document.getElementById('btnConfirmReset'),
+        csvPreviewModal: document.getElementById('csvPreviewModal'),
+        csvPreviewTitle: document.getElementById('csvPreviewTitle'),
+        csvPreviewSubtitle: document.getElementById('csvPreviewSubtitle'),
+        csvPreviewContent: document.getElementById('csvPreviewContent'),
+        csvPreviewWarnNote: document.getElementById('csvPreviewWarnNote'),
+        btnCloseCsvPreview: document.getElementById('btnCloseCsvPreview'),
+        btnCopyCsvText: document.getElementById('btnCopyCsvText'),
+        btnDownloadFromPreview: document.getElementById('btnDownloadFromPreview'),
+        btnShowForbiddenList: document.getElementById('btnShowForbiddenList'),
+        forbiddenModal: document.getElementById('forbiddenModal'),
+        forbiddenWordsTagList: document.getElementById('forbiddenWordsTagList'),
+        btnCloseForbiddenModal: document.getElementById('btnCloseForbiddenModal'),
+        btnOkForbiddenModal: document.getElementById('btnOkForbiddenModal'),
+        mediaModal: document.getElementById('mediaModal'),
+        mediaModalTitle: document.getElementById('mediaModalTitle'),
+        mediaModalBody: document.getElementById('mediaModalBody'),
+        btnCloseMediaModal: document.getElementById('btnCloseMediaModal'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      /* =========================================================================
+       * 4. FUNGSI UTILITAS & VALIDASI REAL-TIME
+       * ========================================================================= */
+
+      function generateId() {
+        return 'mz_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getShutterstockCategory(adobeCategoryId) {
+        const found = ADOBE_CATEGORIES.find((c) => c.id === String(adobeCategoryId));
+        return found ? found.shutterstock : 'Miscellaneous';
+      }
+
+      function parseKeywords(rawText) {
+        if (!rawText) return [];
+        return rawText
+          .split(',')
+          .map((k) => k.trim())
+          .filter((k) => k.length > 0);
+      }
+
+      function findDuplicateKeywords(keywordList) {
+        const seen = new Set();
+        const duplicates = new Set();
+        for (const kw of keywordList) {
+          const lower = kw.toLowerCase();
+          if (seen.has(lower)) duplicates.add(kw);
+          else seen.add(lower);
+        }
+        return Array.from(duplicates);
+      }
+
+      function deduplicateKeywordString(rawText) {
+        const list = parseKeywords(rawText);
+        const seen = new Set();
+        const unique = [];
+        for (const kw of list) {
+          const lower = kw.toLowerCase();
+          if (!seen.has(lower)) {
+            seen.add(lower);
+            unique.push(kw);
+          }
+        }
+        return unique.join(', ');
+      }
+
+      function detectForbiddenWords(text) {
+        if (!text) return [];
+        const detected = [];
+        for (const entry of FORBIDDEN_REGEX_LIST) {
+          if (entry.regex.test(text)) detected.push(entry.word);
+        }
+        return detected;
+      }
+
+      function stripForbiddenFromText(text, isKeywordList = false) {
+        if (!text) return '';
+        if (isKeywordList) {
+          return parseKeywords(text)
+            .filter((kw) => detectForbiddenWords(kw).length === 0)
+            .join(', ');
+        }
+        let cleaned = text;
+        for (const entry of FORBIDDEN_REGEX_LIST) {
+          const globalRe = new RegExp(entry.regex.source, 'gi');
+          cleaned = cleaned.replace(globalRe, '');
+        }
+        return cleaned.replace(/\s{2,}/g, ' ').replace(/\s+([,.;!?])/g, '$1').trim();
+      }
+
+      function validateItem(item) {
+        const title = (item.title || '').trim();
+        const titleLen = title.length;
+        const titleOverLimit = titleLen > MAX_TITLE_CHARS;
+        const titleEmpty = titleLen === 0;
+
+        const keywordsArr = parseKeywords(item.keywords);
+        const kwCount = keywordsArr.length;
+        const kwDuplicates = findDuplicateKeywords(keywordsArr);
+        const kwStatus =
+          kwCount === 0
+            ? 'empty'
+            : kwCount < MIN_IDEAL_KEYWORDS
+            ? 'low'
+            : kwCount <= MAX_IDEAL_KEYWORDS
+            ? 'ideal'
+            : 'over';
+
+        const allForbidden = Array.from(
+          new Set([...detectForbiddenWords(title), ...detectForbiddenWords(item.keywords)])
+        );
+
+        const hasDanger = titleOverLimit || kwStatus === 'over' || allForbidden.length > 0;
+        const hasWarning = !hasDanger && (titleEmpty || kwStatus === 'empty' || kwStatus === 'low' || kwDuplicates.length > 0);
+        const isReady = !hasDanger && !titleEmpty && kwStatus === 'ideal';
+
+        return {
+          titleLen,
+          titleOverLimit,
+          titleEmpty,
+          kwCount,
+          kwDuplicates,
+          kwStatus,
+          allForbidden,
+          hasDanger,
+          hasWarning,
+          isReady
+        };
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+
+      function showToast(message, type = 'info') {
+        const colors = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          warning: 'bg-amber-500 text-white border-amber-400',
+          error:   'bg-rose-600 text-white border-rose-500',
+          info:    'bg-sky-700 text-white border-sky-600'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        el.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      /* =========================================================================
+       * 5. MESIN ANALISIS VISUAL & GENERATE METADATA OTOMATIS (100% LOKAL)
+       * ========================================================================= */
+
+      /** Mengonversi RGB menjadi label warna komersial */
+      function classifyRgbColor(r, g, b) {
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const delta = max - min;
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const sat = max === 0 ? 0 : delta / max;
+
+        if (sat < 0.14) {
+          if (lum > 0.84) return 'white';
+          if (lum < 0.22) return 'black';
+          return 'monochrome';
+        }
+
+        let hue = 0;
+        if (max === r) hue = ((g - b) / delta) % 6;
+        else if (max === g) hue = (b - r) / delta + 2;
+        else hue = (r - g) / delta + 4;
+        hue = Math.round(hue * 60);
+        if (hue < 0) hue += 360;
+
+        if (hue < 18 || hue >= 345) return 'red';
+        if (hue < 42) return lum < 0.45 ? 'brown' : 'orange';
+        if (hue < 68) return 'yellow';
+        if (hue < 160) return 'green';
+        if (hue < 200) return 'teal';
+        if (hue < 255) return 'blue';
+        if (hue < 305) return 'purple';
+        return 'pink';
+      }
+
+      /** Menganalisis visual gambar/video secara lokal via Canvas & Video API */
+      function analyzeMediaVisuals(url, isVideo, ext) {
+        return new Promise((resolve) => {
+          const fallback = {
+            orientation: 'horizontal',
+            resolutionTag: isVideo ? 'hd' : 'high resolution',
+            mood: 'natural light',
+            colors: [],
+            hasTransparency: false,
+            whiteBackground: false,
+            badges: [isVideo ? 'Video' : 'Foto']
+          };
+
+          if (!url) return resolve(fallback);
+
+          if (isVideo) {
+            const video = document.createElement('video');
+            video.preload = 'metadata';
+            video.muted = true;
+            const timer = setTimeout(() => resolve(fallback), 2500);
+
+            video.onloadedmetadata = () => {
+              clearTimeout(timer);
+              const w = video.videoWidth || 1920;
+              const h = video.videoHeight || 1080;
+              const orientation = w > h * 1.08 ? 'horizontal' : h > w * 1.08 ? 'vertical' : 'square';
+              const resTag = Math.max(w, h) >= 3800 ? '4k' : Math.max(w, h) >= 1900 ? 'full hd' : 'hd';
+              const badges = [resTag.toUpperCase(), orientation === 'vertical' ? 'Vertikal' : orientation === 'square' ? 'Square' : 'Horizontal'];
+              resolve({
+                orientation,
+                resolutionTag: resTag,
+                mood: 'cinematic',
+                colors: [],
+                hasTransparency: false,
+                whiteBackground: false,
+                badges
+              });
+            };
+            video.onerror = () => {
+              clearTimeout(timer);
+              resolve(fallback);
+            };
+            video.src = url;
+            return;
+          }
+
+          // Analisis Gambar dengan Canvas mini (48x48 piksel — sangat cepat & ringan)
+          const img = new Image();
+          const timer = setTimeout(() => resolve(fallback), 2500);
+
+          img.onload = () => {
+            clearTimeout(timer);
+            try {
+              const w = img.naturalWidth || 1000;
+              const h = img.naturalHeight || 1000;
+              const orientation = w > h * 1.08 ? 'horizontal' : h > w * 1.08 ? 'vertical' : 'square';
+              const resTag = Math.max(w, h) >= 3500 ? 'high resolution' : 'sharp focus';
+
+              const size = 48;
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, size, size);
+              const data = ctx.getImageData(0, 0, size, size).data;
+
+              let totalLum = 0;
+              let totalSat = 0;
+              let opaqueCount = 0;
+              let transparentCount = 0;
+              let borderWhiteCount = 0;
+              let borderTotal = 0;
+              const colorVotes = {};
+
+              for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                  const idx = (y * size + x) * 4;
+                  const r = data[idx];
+                  const g = data[idx + 1];
+                  const b = data[idx + 2];
+                  const a = data[idx + 3];
+
+                  if (a < 235) {
+                    transparentCount++;
+                    continue;
+                  }
+                  opaqueCount++;
+
+                  const max = Math.max(r, g, b);
+                  const min = Math.min(r, g, b);
+                  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                  const sat = max === 0 ? 0 : (max - min) / max;
+                  totalLum += lum;
+                  totalSat += sat;
+
+                  if (x === 0 || x === size - 1 || y === 0 || y === size - 1) {
+                    borderTotal++;
+                    if (r > 235 && g > 235 && b > 235) borderWhiteCount++;
+                  }
+
+                  const cName = classifyRgbColor(r, g, b);
+                  colorVotes[cName] = (colorVotes[cName] || 0) + 1;
+                }
+              }
+
+              const avgLum = opaqueCount ? totalLum / opaqueCount : 0.5;
+              const avgSat = opaqueCount ? totalSat / opaqueCount : 0.3;
+              const hasTransparency = ext === '.png' && transparentCount > size * size * 0.08;
+              const whiteBackground = !hasTransparency && borderTotal > 0 && borderWhiteCount / borderTotal > 0.72;
+
+              const sortedColors = Object.entries(colorVotes)
+                .sort((a, b) => b[1] - a[1])
+                .map(([c]) => c)
+                .slice(0, 2);
+
+              let mood = 'natural light';
+              if (avgLum > 0.72) mood = 'bright';
+              else if (avgLum < 0.30) mood = 'dark moody';
+              else if (avgSat > 0.52) mood = 'vibrant colorful';
+              else if (avgSat < 0.15) mood = 'minimalist monochrome';
+
+              const badges = [
+                orientation === 'vertical' ? 'Vertikal' : orientation === 'square' ? 'Square' : 'Horizontal'
+              ];
+              if (hasTransparency) badges.push('Transparan');
+              else if (whiteBackground) badges.push('Latar Putih');
+              if (sortedColors[0]) badges.push(sortedColors[0].charAt(0).toUpperCase() + sortedColors[0].slice(1));
+
+              resolve({
+                orientation,
+                resolutionTag: resTag,
+                mood,
+                colors: sortedColors,
+                hasTransparency,
+                whiteBackground,
+                badges
+              });
+            } catch (err) {
+              resolve(fallback);
+            }
+          };
+
+          img.onerror = () => {
+            clearTimeout(timer);
+            resolve(fallback);
+          };
+          img.src = url;
+        });
+      }
+
+      /** Mengekstrak kata bermakna (Inggris) dari nama file dan teks konteks opsional */
+      function extractMeaningfulTokens(rawString) {
+        if (!rawString) return [];
+        const withoutExt = rawString.replace(/\.[^/.]+$/, '');
+        // Pisahkan camelCase, angka menempel, underscore, strip, koma, spasi
+        const separated = withoutExt
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .replace(/[^a-zA-Z\s]/g, ' ')
+          .toLowerCase();
+
+        const rawWords = separated.split(/\s+/).filter(Boolean);
+        const result = [];
+        const seen = new Set();
+
+        for (const w of rawWords) {
+          if (w.length < 3 || NOISE_TOKENS.has(w)) continue;
+          const mapped = ID_TO_EN[w] || w;
+          // Lewati kata terlarang sejak tahap ekstraksi
+          if (detectForbiddenWords(mapped).length > 0) continue;
+          if (!seen.has(mapped)) {
+            seen.add(mapped);
+            result.push(mapped);
+          }
+        }
+        return result;
+      }
+
+      /** Memilih profil niche terbaik secara otomatis */
+      function detectBestNiche(tokens, visual, forcedNiche) {
+        if (forcedNiche && forcedNiche !== 'auto' && NICHE_PROFILES[forcedNiche]) {
+          return forcedNiche;
+        }
+
+        let bestKey = 'graphic';
+        let bestScore = 0;
+
+        for (const [key, profile] of Object.entries(NICHE_PROFILES)) {
+          let score = 0;
+          for (const tk of tokens) {
+            const parts = tk.split(' ');
+            for (const p of parts) {
+              if (profile.triggers.includes(p)) score += 3;
+            }
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            bestKey = key;
+          }
+        }
+
+        // Jika nama file murni angka (tanpa kata kunci), gunakan petunjuk visual!
+        if (bestScore === 0) {
+          if (visual.hasTransparency || visual.whiteBackground) return 'graphic';
+          if (visual.colors.includes('green')) return 'nature';
+          if (visual.colors.includes('blue') || visual.colors.includes('teal')) return 'nature';
+          if (visual.colors.includes('orange') || visual.colors.includes('brown')) return 'food';
+          return 'lifestyle';
+        }
+
+        return bestKey;
+      }
+
+      /** Menghasilkan Judul, Kata Kunci Ideal, dan Kategori secara otomatis untuk 1 item */
+      function buildGeneratedMetadata(item, visual) {
+        const fileTokens = extractMeaningfulTokens(item.filename);
+        const contextTokens = extractMeaningfulTokens(state.autoContext);
+        const combinedTokens = Array.from(new Set([...fileTokens, ...contextTokens]));
+
+        const nicheKey = detectBestNiche(combinedTokens, visual, state.autoNiche);
+        const profile = NICHE_PROFILES[nicheKey] || NICHE_PROFILES.graphic;
+
+        // 1. Susun Judul Deskriptif Komersial (Bahasa Inggris, aman ≤ 200 karakter)
+        let subjectPhrase = '';
+        if (combinedTokens.length > 0) {
+          subjectPhrase = combinedTokens.slice(0, 7).join(' ');
+          subjectPhrase = subjectPhrase.charAt(0).toUpperCase() + subjectPhrase.slice(1);
+        } else {
+          subjectPhrase = profile.titleLead;
+        }
+
+        const descriptors = [];
+        if (visual.hasTransparency) descriptors.push('isolated on transparent background');
+        else if (visual.whiteBackground) descriptors.push('isolated on clean white background');
+        else if (visual.mood && visual.mood !== 'natural light') descriptors.push(`with ${visual.mood} tones`);
+        else descriptors.push('in natural daylight');
+
+        if (item.isVideo) {
+          descriptors.push(`${visual.resolutionTag.toUpperCase()} stock video footage`);
+        } else if (visual.orientation === 'vertical') {
+          descriptors.push('vertical composition');
+        }
+
+        let title = `${subjectPhrase} ${descriptors.join(', ')}`.replace(/\s{2,}/g, ' ').trim();
+        title = stripForbiddenFromText(title, false);
+        if (title.length > MAX_TITLE_CHARS) {
+          title = title.slice(0, MAX_TITLE_CHARS - 1).trim();
+        }
+
+        // 2. Susun Kata Kunci Prioritas Tinggi (Tanpa Duplikat & Bebas Merek Dagang)
+        const targetCount = Math.min(MAX_IDEAL_KEYWORDS, Math.max(MIN_IDEAL_KEYWORDS, Number(state.autoKeywordCount) || 30));
+        const kwPool = [];
+
+        // Prioritas 1: Kata subjek dari nama file & konteks
+        combinedTokens.forEach((t) => {
+          kwPool.push(t);
+          if (t.includes(' ')) {
+            t.split(' ').forEach((sub) => { if (sub.length >= 3) kwPool.push(sub); });
+          }
+        });
+
+        // Prioritas 2: Karakteristik media & visual
+        if (item.isVideo) {
+          kwPool.push('video', 'footage', 'motion', 'clip', 'cinematic', 'b-roll', visual.resolutionTag);
+        } else {
+          kwPool.push('photography', 'image', 'photo', visual.resolutionTag);
+        }
+
+        kwPool.push(visual.orientation);
+        if (visual.orientation === 'horizontal') kwPool.push('landscape orientation');
+        if (visual.orientation === 'vertical') kwPool.push('portrait orientation');
+
+        if (visual.hasTransparency) kwPool.push('isolated', 'transparent', 'cutout', 'png', 'element', 'graphic');
+        if (visual.whiteBackground) kwPool.push('white background', 'isolated', 'studio shot', 'copy space', 'clean');
+        if (visual.mood) {
+          visual.mood.split(' ').forEach((m) => kwPool.push(m));
+        }
+        visual.colors.forEach((c) => kwPool.push(c));
+
+        // Prioritas 3: Kata kunci utama niche terpilih
+        profile.keywords.forEach((k) => kwPool.push(k));
+
+        // Prioritas 4: Penguat komersial microstock umum agar selalu mencapai target
+        const commercialBoosters = [
+          'copy space', 'commercial', 'clean', 'modern', 'aesthetic', 'contemporary',
+          'detail', 'concept', 'scene', 'backdrop', 'visual', 'creative', 'editorial free',
+          'bright', 'natural', 'minimal', 'stylish', 'high quality', 'vivid', 'composition'
+        ];
+        commercialBoosters.forEach((b) => kwPool.push(b));
+
+        // Deduplikasi & filter kata terlarang secara ketat
+        const seen = new Set();
+        const finalKeywords = [];
+        for (const rawKw of kwPool) {
+          const cleaned = String(rawKw || '').trim().toLowerCase();
+          if (!cleaned || cleaned.length < 2) continue;
+          if (detectForbiddenWords(cleaned).length > 0) continue;
+          if (!seen.has(cleaned)) {
+            seen.add(cleaned);
+            finalKeywords.push(cleaned);
+            if (finalKeywords.length >= targetCount) break;
+          }
+        }
+
+        // 3. Penentuan Kategori Otomatis (Adobe Stock + pemetaan Shutterstock)
+        let adobeCategory = profile.adobeCategory;
+        // Jika fokus minuman terdeteksi khusus di dalam niche food, arahkan ke kategori 4 (Drinks)
+        if (adobeCategory === '7' && combinedTokens.some((t) => ['coffee', 'tea', 'drink', 'milk', 'juice', 'cup', 'glass', 'espresso', 'latte', 'beverage'].includes(t))) {
+          adobeCategory = '4';
+        }
+
+        return {
+          title,
+          keywords: finalKeywords.join(', '),
+          category: adobeCategory,
+          shutterstockCategory: getShutterstockCategory(adobeCategory),
+          visualBadges: visual.badges || []
+        };
+      }
+
+      /** Menjalankan Generate Otomatis untuk satu item */
+      async function autoGenerateForItem(item) {
+        let visual = visualMetaCache.get(item.id);
+        if (!visual) {
+          const url = mediaUrlCache.get(item.id);
+          visual = await analyzeMediaVisuals(url, item.isVideo, item.ext);
+          visualMetaCache.set(item.id, visual);
+        }
+        const generated = buildGeneratedMetadata(item, visual);
+        item.title = generated.title;
+        item.keywords = generated.keywords;
+        item.category = generated.category;
+        item.shutterstockCategory = generated.shutterstockCategory;
+        item.visualBadges = generated.visualBadges;
+      }
+
+      /** Menjalankan Generate Otomatis untuk seluruh batch */
+      async function autoGenerateAllItems() {
+        if (state.items.length === 0) {
+          showToast('Tambahkan file terlebih dahulu untuk menjalankan Generate Otomatis.', 'warning');
+          return;
+        }
+
+        el.btnGenerateAll.disabled = true;
+        const originalHtml = el.btnGenerateAll.innerHTML;
+        el.btnGenerateAll.innerHTML = `<span>Memproses ${state.items.length} file...</span>`;
+
+        try {
+          await Promise.all(state.items.map((item) => autoGenerateForItem(item)));
+          saveToStorage(true);
+          renderAllItems();
+          updateDashboardStats();
+          showToast(`Metadata otomatis selesai digenerate untuk ${state.items.length} file!`, 'success');
+        } catch (err) {
+          console.error('Gagal generate massal:', err);
+          showToast('Terjadi kendala saat men-generate metadata.', 'error');
+        } finally {
+          el.btnGenerateAll.disabled = false;
+          el.btnGenerateAll.innerHTML = originalHtml;
+        }
+      }
+
+      /* =========================================================================
+       * 6. PENYIMPANAN OTOMATIS (LOCALSTORAGE)
+       * ========================================================================= */
+
+      function saveToStorage(immediate = false) {
+        const performSave = () => {
+          try {
+            const payload = {
+              agency: state.agency,
+              autoGenOnUpload: state.autoGenOnUpload,
+              autoContext: state.autoContext,
+              autoNiche: state.autoNiche,
+              autoKeywordCount: state.autoKeywordCount,
+              items: state.items.map((item) => ({
+                id: item.id,
+                filename: item.filename,
+                ext: item.ext,
+                isVideo: item.isVideo,
+                fileSize: item.fileSize,
+                title: item.title,
+                keywords: item.keywords,
+                category: item.category,
+                shutterstockCategory: item.shutterstockCategory,
+                visualBadges: item.visualBadges || []
+              }))
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            el.autosaveText.textContent = `Tersimpan ${hh}:${mm}:${ss}`;
+          } catch (err) {
+            console.error('Gagal menyimpan ke localStorage:', err);
+            el.autosaveText.textContent = 'Gagal menyimpan lokal';
+          }
+        };
+
+        if (saveTimeout) clearTimeout(saveTimeout);
+        if (immediate) performSave();
+        else {
+          el.autosaveText.textContent = 'Menyimpan...';
+          saveTimeout = setTimeout(performSave, 300);
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (['adobe', 'shutterstock', 'freepik'].includes(parsed.agency)) state.agency = parsed.agency;
+            if (typeof parsed.autoGenOnUpload === 'boolean') state.autoGenOnUpload = parsed.autoGenOnUpload;
+            state.autoContext = parsed.autoContext || '';
+            state.autoNiche = parsed.autoNiche || 'auto';
+            state.autoKeywordCount = Number(parsed.autoKeywordCount) || 30;
+
+            if (Array.isArray(parsed.items)) {
+              state.items = parsed.items.slice(0, MAX_FILES).map((it) => ({
+                id: it.id || generateId(),
+                filename: it.filename || 'untitled.jpg',
+                ext: it.ext || '.jpg',
+                isVideo: Boolean(it.isVideo),
+                fileSize: it.fileSize || 0,
+                title: it.title || '',
+                keywords: it.keywords || '',
+                category: String(it.category || '8'),
+                shutterstockCategory: it.shutterstockCategory || getShutterstockCategory(it.category || '8'),
+                visualBadges: Array.isArray(it.visualBadges) ? it.visualBadges : []
+              }));
+            }
+          }
+        } catch (err) {
+          console.error('Gagal memuat localStorage:', err);
+        }
+      }
+
+      /* =========================================================================
+       * 7. PENANGANAN UNGGAH FILE + AUTO-GENERATE INSTAN
+       * ========================================================================= */
+
+      async function handleFilesAdded(fileList) {
+        if (!fileList || fileList.length === 0) return;
+
+        const files = Array.from(fileList);
+        const newlyAddedItems = [];
+        let restoredCount = 0;
+        let rejectedExtCount = 0;
+        let skippedLimitCount = 0;
+
+        for (const file of files) {
+          const lowerName = file.name.toLowerCase();
+          const dotIdx = lowerName.lastIndexOf('.');
+          const ext = dotIdx !== -1 ? lowerName.slice(dotIdx) : '';
+
+          if (!ALLOWED_EXTENSIONS.includes(ext)) {
+            rejectedExtCount++;
+            continue;
+          }
+
+          // Pulihkan pratinjau jika nama file sudah ada (misal setelah halaman di-refresh)
+          const existingItem = state.items.find((it) => it.filename === file.name);
+          if (existingItem) {
+            if (mediaUrlCache.has(existingItem.id)) {
+              URL.revokeObjectURL(mediaUrlCache.get(existingItem.id));
+            }
+            mediaUrlCache.set(existingItem.id, URL.createObjectURL(file));
+            visualMetaCache.delete(existingItem.id);
+            existingItem.fileSize = file.size;
+            restoredCount++;
+            continue;
+          }
+
+          if (state.items.length >= MAX_FILES) {
+            skippedLimitCount++;
+            continue;
+          }
+
+          const newId = generateId();
+          const isVideo = ext === '.mp4';
+          mediaUrlCache.set(newId, URL.createObjectURL(file));
+
+          const newItem = {
+            id: newId,
+            filename: file.name,
+            ext,
+            isVideo,
+            fileSize: file.size,
+            title: '',
+            keywords: '',
+            category: '8',
+            shutterstockCategory: getShutterstockCategory('8'),
+            visualBadges: []
+          };
+          state.items.push(newItem);
+          newlyAddedItems.push(newItem);
+        }
+
+        // Jalankan Generate Otomatis langsung pada file yang baru masuk jika aktif
+        if (newlyAddedItems.length > 0 && state.autoGenOnUpload) {
+          await Promise.all(newlyAddedItems.map((it) => autoGenerateForItem(it)));
+          showToast(`${newlyAddedItems.length} file ditambahkan & metadata langsung digenerate otomatis!`, 'success');
+        } else if (newlyAddedItems.length > 0) {
+          showToast(`${newlyAddedItems.length} file berhasil ditambahkan ke batch.`, 'success');
+        }
+
+        if (restoredCount > 0) {
+          showToast(`Pratinjau dipulihkan untuk ${restoredCount} file yang sudah ada.`, 'info');
+        }
+        if (rejectedExtCount > 0) {
+          showToast(`${rejectedExtCount} file dilewati (hanya mendukung .jpg, .jpeg, .png, .mp4).`, 'warning');
+        }
+        if (skippedLimitCount > 0) {
+          showToast(`Batas maksimal ${MAX_FILES} file tercapai (${skippedLimitCount} file dilewati).`, 'error');
+        }
+
+        if (newlyAddedItems.length > 0 || restoredCount > 0) {
+          saveToStorage(true);
+          renderAllItems();
+          updateDashboardStats();
+        }
+      }
+
+      /* =========================================================================
+       * 8. RENDER ANTARMUKA & PEMBARUAN VALIDASI REAL-TIME
+       * ========================================================================= */
+
+      function syncAgencyUI() {
+        el.agencyRadios.forEach((radio) => {
+          radio.checked = radio.value === state.agency;
+          const label = radio.closest('.agency-option');
+          if (!label) return;
+          if (radio.checked) {
+            label.classList.remove('border-slate-200', 'bg-white');
+            label.classList.add('border-sky-500', 'bg-sky-50/70');
+          } else {
+            label.classList.remove('border-sky-500', 'bg-sky-50/70');
+            label.classList.add('border-slate-200', 'bg-white');
+          }
+        });
+      }
+
+      function updateDashboardStats() {
+        let readyCount = 0;
+        let warningCount = 0;
+        let dangerCount = 0;
+
+        for (const item of state.items) {
+          const v = validateItem(item);
+          if (v.hasDanger) dangerCount++;
+          else if (v.hasWarning) warningCount++;
+          else if (v.isReady) readyCount++;
+        }
+
+        el.headerFileCount.textContent = state.items.length;
+        el.statTotal.innerHTML = `${state.items.length} <span class="text-xs font-normal text-slate-400">/${MAX_FILES}</span>`;
+        el.statReady.textContent = readyCount;
+        el.statWarning.textContent = warningCount;
+        el.statDanger.textContent = dangerCount;
+      }
+
+      function buildCategoryOptionsHtml(selectedId) {
+        return ADOBE_CATEGORIES.map(
+          (c) => `<option value="${c.id}" ${String(selectedId) === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+        ).join('');
+      }
+
+      function renderAllItems() {
+        const total = state.items.length;
+
+        if (total === 0) {
+          el.emptyState.classList.remove('hidden');
+          el.itemsContainer.innerHTML = '';
+          el.visibleCountBadge.textContent = '0 item';
+          return;
+        }
+
+        el.emptyState.classList.add('hidden');
+        const query = currentSearch.trim().toLowerCase();
+
+        const filteredEntries = state.items
+          .map((item, idx) => ({ item, idx, validation: validateItem(item) }))
+          .filter(({ item, validation }) => {
+            if (currentFilter === 'issues' && !(validation.hasDanger || validation.hasWarning)) return false;
+            if (currentFilter === 'ready' && !validation.isReady) return false;
+            if (query) {
+              const haystack = `${item.filename} ${item.title} ${item.keywords}`.toLowerCase();
+              if (!haystack.includes(query)) return false;
+            }
+            return true;
+          });
+
+        el.visibleCountBadge.textContent = `${filteredEntries.length} dari ${total} item`;
+
+        if (filteredEntries.length === 0) {
+          el.itemsContainer.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+              <p class="text-sm font-semibold text-slate-700">Tidak ada file yang cocok dengan filter atau pencarian saat ini.</p>
+            </div>`;
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        filteredEntries.forEach(({ item, idx, validation }) => {
+          const card = document.createElement('article');
+          card.dataset.id = item.id;
+          card.className = buildCardClass(validation);
+          card.innerHTML = buildItemCardHtml(item, idx, validation);
+          fragment.appendChild(card);
+        });
+
+        el.itemsContainer.innerHTML = '';
+        el.itemsContainer.appendChild(fragment);
+      }
+
+      function buildCardClass(v) {
+        const base = 'item-card bg-white rounded-2xl border shadow-sm p-4 sm:p-5 transition-all';
+        if (v.hasDanger) return `${base} border-rose-300 ring-1 ring-rose-100`;
+        if (v.isReady) return `${base} border-emerald-200`;
+        return `${base} border-sky-100`;
+      }
+
+      function buildThumbnailHtml(item) {
+        const mediaUrl = mediaUrlCache.get(item.id);
+        const extLabel = item.ext.replace('.', '').toUpperCase();
+
+        if (mediaUrl && !item.isVideo) {
+          return `
+            <button type="button" data-action="preview-media" data-id="${item.id}" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 group cursor-pointer block">
+              <img src="${mediaUrl}" alt="${escapeHtml(item.filename)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/70 text-white backdrop-blur-xs">${escapeHtml(extLabel)}</span>
+            </button>`;
+        }
+
+        if (mediaUrl && item.isVideo) {
+          return `
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
+              <video src="${mediaUrl}" controls muted preload="metadata" class="w-full h-full object-contain"></video>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600 text-white pointer-events-none">MP4</span>
+              <button type="button" data-action="preview-media" data-id="${item.id}" title="Perbesar video" class="absolute top-2 right-2 p-1 rounded-md bg-slate-900/70 hover:bg-slate-900 text-white cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+              </button>
+            </div>`;
+        }
+
+        const iconSvg = item.isVideo
+          ? `<svg class="w-8 h-8 text-sky-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>`
+          : `<svg class="w-8 h-8 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`;
+
+        return `
+          <div class="relative w-full aspect-[4/3] rounded-xl bg-sky-50 border border-sky-100 flex flex-col items-center justify-center p-2 text-center">
+            ${iconSvg}
+            <span class="mt-1 text-[10px] font-medium text-slate-500">Data tersimpan lokal</span>
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600/90 text-white">${escapeHtml(extLabel)}</span>
+          </div>`;
+      }
+
+      function buildTitleCounterHtml(v) {
+        if (v.titleOverLimit) {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">${v.titleLen} / ${MAX_TITLE_CHARS} (Melebihi Batas!)</span>`;
+        }
+        if (v.titleEmpty) {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">0 / ${MAX_TITLE_CHARS} (Kosong)</span>`;
+        }
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${v.titleLen} / ${MAX_TITLE_CHARS} (Aman)</span>`;
+      }
+
+      function buildKeywordCounterHtml(v) {
+        let badge = '';
+        if (v.kwStatus === 'over') {
+          badge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">${v.kwCount} kata (Maks ${MAX_IDEAL_KEYWORDS})</span>`;
+        } else if (v.kwStatus === 'ideal') {
+          badge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${v.kwCount} kata (Ideal ${MIN_IDEAL_KEYWORDS}–${MAX_IDEAL_KEYWORDS})</span>`;
+        } else if (v.kwStatus === 'low') {
+          badge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">${v.kwCount} kata (Target ${MIN_IDEAL_KEYWORDS}–${MAX_IDEAL_KEYWORDS})</span>`;
+        } else {
+          badge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">0 kata</span>`;
+        }
+
+        const dupBadge =
+          v.kwDuplicates.length > 0
+            ? `<button type="button" data-action="dedupe-item" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition cursor-pointer">${v.kwDuplicates.length} duplikat • Rapikan</button>`
+            : '';
+
+        return `${badge}${dupBadge}`;
+      }
+
+      function buildForbiddenBannerHtml(itemId, v) {
+        if (v.allForbidden.length === 0) return '';
+        const tags = v.allForbidden
+          .map((w) => `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-bold">${escapeHtml(w)}</span>`)
+          .join('');
+        return `
+          <div class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <span class="text-xs font-bold text-rose-800">Merek Dagang / Kata Terlarang Terdeteksi:</span>
+              ${tags}
+            </div>
+            <button type="button" data-action="clean-forbidden-item" data-id="${itemId}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-700 bg-white hover:bg-rose-100 border border-rose-300 transition cursor-pointer shrink-0">
+              Bersihkan
+            </button>
+          </div>`;
+      }
+
+      function buildItemCardHtml(item, index, v) {
+        const titleLabel = state.agency === 'shutterstock' ? 'Description / Judul' : 'Judul (Title)';
+        const visualTagsHtml =
+          Array.isArray(item.visualBadges) && item.visualBadges.length > 0
+            ? `<div class="flex flex-wrap gap-1 mt-1.5">${item.visualBadges
+                .map((b) => `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-100/80 text-sky-700">${escapeHtml(b)}</span>`)
+                .join('')}</div>`
+            : '';
+
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+            <!-- Kolom Kiri: Pratinjau, Info File & Aksi Ringkas -->
+            <div class="md:col-span-3 lg:col-span-2 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-800">#${index + 1}</span>
+                <button type="button" data-action="delete-item" data-id="${item.id}" title="Hapus file ini" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  Hapus
+                </button>
+              </div>
+
+              ${buildThumbnailHtml(item)}
+
+              <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+                <p class="text-xs font-bold text-slate-800 break-all leading-snug" title="${escapeHtml(item.filename)}">${escapeHtml(item.filename)}</p>
+                ${item.fileSize ? `<p class="text-[10px] text-slate-400 mt-0.5">${formatBytes(item.fileSize)}</p>` : ''}
+                ${visualTagsHtml}
+              </div>
+
+              <button type="button" data-action="regenerate-item" data-id="${item.id}" class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Generate Ulang
+              </button>
+            </div>
+
+            <!-- Kolom Kanan: Metadata Hasil Otomatis (Dapat Diedit Cepat) -->
+            <div class="md:col-span-9 lg:col-span-10 space-y-3.5">
+              <div class="forbidden-slot">${buildForbiddenBannerHtml(item.id, v)}</div>
+
+              <!-- Judul + Kategori Sebaris Rapi -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-8">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <label class="text-xs font-bold text-slate-700">${titleLabel}</label>
+                    <div class="title-counter-slot">${buildTitleCounterHtml(v)}</div>
+                  </div>
+                  <input
+                    type="text"
+                    data-field="title"
+                    value="${escapeHtml(item.title)}"
+                    placeholder="Judul otomatis akan muncul di sini..."
+                    class="title-input w-full px-3.5 py-2.5 text-sm bg-white border ${v.titleOverLimit ? 'border-rose-400 focus:ring-rose-400' : 'border-slate-200 focus:ring-sky-400'} rounded-xl focus:outline-none focus:ring-2 transition"
+                  />
+                </div>
+
+                <div class="lg:col-span-4">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-bold text-slate-700">Kategori Otomatis</label>
+                    <span class="text-[10px] font-medium text-slate-400">Adobe / SS</span>
+                  </div>
+                  <select data-field="category" class="w-full px-3 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                    ${buildCategoryOptionsHtml(item.category)}
+                  </select>
+                </div>
+              </div>
+
+              <!-- Kata Kunci -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label class="text-xs font-bold text-slate-700">Kata Kunci (Keywords)</label>
+                  <div class="keyword-counter-slot flex flex-wrap items-center gap-1.5">${buildKeywordCounterHtml(v)}</div>
+                </div>
+                <textarea
+                  rows="3"
+                  data-field="keywords"
+                  placeholder="Kata kunci otomatis akan muncul di sini..."
+                  class="keywords-input w-full px-3.5 py-2.5 text-sm bg-white border ${v.kwStatus === 'over' ? 'border-rose-400 focus:ring-rose-400' : 'border-slate-200 focus:ring-sky-400'} rounded-xl focus:outline-none focus:ring-2 transition resize-y"
+                >${escapeHtml(item.keywords)}</textarea>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function refreshCardValidationUI(cardEl, item) {
+        const v = validateItem(item);
+        cardEl.className = buildCardClass(v);
+
+        const forbiddenSlot = cardEl.querySelector('.forbidden-slot');
+        if (forbiddenSlot) forbiddenSlot.innerHTML = buildForbiddenBannerHtml(item.id, v);
+
+        const titleCounterSlot = cardEl.querySelector('.title-counter-slot');
+        if (titleCounterSlot) titleCounterSlot.innerHTML = buildTitleCounterHtml(v);
+
+        const titleInput = cardEl.querySelector('.title-input');
+        if (titleInput) {
+          titleInput.classList.toggle('border-rose-400', v.titleOverLimit);
+          titleInput.classList.toggle('focus:ring-rose-400', v.titleOverLimit);
+          titleInput.classList.toggle('border-slate-200', !v.titleOverLimit);
+          titleInput.classList.toggle('focus:ring-sky-400', !v.titleOverLimit);
+        }
+
+        const kwCounterSlot = cardEl.querySelector('.keyword-counter-slot');
+        if (kwCounterSlot) kwCounterSlot.innerHTML = buildKeywordCounterHtml(v);
+
+        const kwInput = cardEl.querySelector('.keywords-input');
+        if (kwInput) {
+          const isOver = v.kwStatus === 'over';
+          kwInput.classList.toggle('border-rose-400', isOver);
+          kwInput.classList.toggle('focus:ring-rose-400', isOver);
+          kwInput.classList.toggle('border-slate-200', !isOver);
+          kwInput.classList.toggle('focus:ring-sky-400', !isOver);
+        }
+
+        updateDashboardStats();
+      }
+
+      /* =========================================================================
+       * 9. GENERATOR & EKSPOR CSV MULTI-AGENSI (UTF-8 BOM + RFC 4180)
+       * ========================================================================= */
+
+      function escapeCsvCell(value) {
+        const str = value === null || value === undefined ? '' : String(value);
+        const singleLine = str.replace(/\r?\n/g, ' ').trim();
+        if (/[",\r\n]/.test(singleLine)) {
+          return '"' + singleLine.replace(/"/g, '""') + '"';
+        }
+        return singleLine;
+      }
+
+      function generateCsvContent() {
+        const rows = [];
+
+        if (state.agency === 'adobe') {
+          rows.push(['Filename', 'Title', 'Keywords', 'Category', 'Releases']);
+          state.items.forEach((item) => {
+            rows.push([
+              item.filename,
+              item.title,
+              deduplicateKeywordString(item.keywords),
+              item.category,
+              ''
+            ]);
+          });
+        } else if (state.agency === 'shutterstock') {
+          rows.push(['Filename', 'Description', 'Keywords', 'Categories', 'Editorial', 'Mature Content']);
+          state.items.forEach((item) => {
+            rows.push([
+              item.filename,
+              item.title,
+              deduplicateKeywordString(item.keywords),
+              item.shutterstockCategory || getShutterstockCategory(item.category),
+              'no',
+              'no'
+            ]);
+          });
+        } else {
+          rows.push(['File name', 'Title', 'Keywords', 'Prompt', 'Model']);
+          state.items.forEach((item) => {
+            rows.push([
+              item.filename,
+              item.title,
+              deduplicateKeywordString(item.keywords),
+              '',
+              ''
+            ]);
+          });
+        }
+
+        return rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+      }
+
+      function getAgencyDisplayName(code) {
+        if (code === 'adobe') return 'AdobeStock';
+        if (code === 'shutterstock') return 'Shutterstock';
+        return 'Freepik';
+      }
+
+      function downloadCsvFile() {
+        if (state.items.length === 0) {
+          showToast('Tambahkan minimal 1 file sebelum mengekspor CSV.', 'warning');
+          return;
+        }
+
+        try {
+          const csvBody = generateCsvContent();
+          const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+
+          const today = new Date();
+          const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          const fileName = `MetaZall_${getAgencyDisplayName(state.agency)}_${dateStr}.csv`;
+
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', fileName);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          showToast(`File ${fileName} berhasil diunduh (UTF-8 + BOM).`, 'success');
+        } catch (err) {
+          console.error('Error ekspor CSV:', err);
+          showToast('Terjadi kesalahan saat membuat file CSV.', 'error');
+        }
+      }
+
+      function openCsvPreviewModal() {
+        if (state.items.length === 0) {
+          showToast('Belum ada data file untuk dipratinjau.', 'warning');
+          return;
+        }
+        const csvText = generateCsvContent();
+        el.csvPreviewTitle.textContent = `Pratinjau CSV — ${getAgencyDisplayName(state.agency)}`;
+        el.csvPreviewSubtitle.textContent = `${state.items.length} baris file • Encoding UTF-8 dengan BOM • Escaping RFC 4180`;
+        el.csvPreviewContent.textContent = csvText;
+
+        const dangerCount = state.items.filter((it) => validateItem(it).hasDanger).length;
+        el.csvPreviewWarnNote.textContent =
+          dangerCount > 0
+            ? `Perhatian: Ada ${dangerCount} file yang masih memiliki isu merek dagang / batas karakter.`
+            : 'Semua file bebas dari peringatan merek dagang & batas karakter.';
+
+        openModal(el.csvPreviewModal);
+      }
+
+      /* =========================================================================
+       * 10. RESET BATCH & KONTROL MODAL
+       * ========================================================================= */
+
+      function executeResetBatch() {
+        for (const url of mediaUrlCache.values()) {
+          URL.revokeObjectURL(url);
+        }
+        mediaUrlCache.clear();
+        visualMetaCache.clear();
+
+        state.items = [];
+        state.autoContext = '';
+        state.autoNiche = 'auto';
+        el.autoContextInput.value = '';
+        el.autoNicheSelect.value = 'auto';
+        el.searchInput.value = '';
+        currentSearch = '';
+        currentFilter = 'all';
+
+        localStorage.removeItem(STORAGE_KEY);
+        el.autosaveText.textContent = 'Data direset';
+        closeModal(el.resetModal);
+        renderAllItems();
+        updateDashboardStats();
+        showToast('Seluruh batch & data lokal berhasil dihapus.', 'success');
+      }
+
+      function openModal(modalEl) {
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+      }
+
+      /* =========================================================================
+       * 11. PENDAFTARAN EVENT LISTENER
+       * ========================================================================= */
+
+      function bindEvents() {
+        // Drag-and-Drop & File Input
+        el.dropZone.addEventListener('click', () => el.fileInput.click());
+        el.dropZone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            el.fileInput.click();
+          }
+        });
+        el.btnEmptyChoose.addEventListener('click', () => el.fileInput.click());
+
+        el.fileInput.addEventListener('change', (e) => {
+          handleFilesAdded(e.target.files);
+          e.target.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach((evtName) => {
+          el.dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.dropZone.classList.add('border-sky-500', 'bg-sky-100/70', 'ring-2', 'ring-sky-300');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((evtName) => {
+          el.dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.dropZone.classList.remove('border-sky-500', 'bg-sky-100/70', 'ring-2', 'ring-sky-300');
+          });
+        });
+
+        el.dropZone.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files) {
+            handleFilesAdded(e.dataTransfer.files);
+          }
+        });
+
+        // Kontrol Panel Generate Otomatis
+        el.autoGenOnUpload.addEventListener('change', (e) => {
+          state.autoGenOnUpload = e.target.checked;
+          saveToStorage(true);
+        });
+
+        el.autoContextInput.addEventListener('input', (e) => {
+          state.autoContext = e.target.value;
+          saveToStorage(false);
+        });
+
+        el.autoNicheSelect.addEventListener('change', (e) => {
+          state.autoNiche = e.target.value;
+          saveToStorage(true);
+        });
+
+        el.autoKeywordCount.addEventListener('input', (e) => {
+          state.autoKeywordCount = Number(e.target.value);
+          el.autoKeywordCountLabel.textContent = state.autoKeywordCount;
+          saveToStorage(false);
+        });
+
+        el.btnGenerateAll.addEventListener('click', autoGenerateAllItems);
+
+        // Pilihan Agensi CSV
+        el.agencyRadios.forEach((radio) => {
+          radio.addEventListener('change', (e) => {
+            state.agency = e.target.value;
+            syncAgencyUI();
+            saveToStorage(true);
+            renderAllItems();
+            showToast(`Format agensi diubah ke ${getAgencyDisplayName(state.agency)}.`, 'info');
+          });
+        });
+
+        // Pencarian & Filter
+        el.searchInput.addEventListener('input', (e) => {
+          currentSearch = e.target.value;
+          renderAllItems();
+        });
+
+        el.filterButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentFilter = btn.dataset.filter;
+            el.filterButtons.forEach((b) => {
+              const active = b.dataset.filter === currentFilter;
+              b.classList.toggle('bg-white', active);
+              b.classList.toggle('text-sky-700', active);
+              b.classList.toggle('shadow-sm', active);
+              b.classList.toggle('text-slate-600', !active);
+            });
+            renderAllItems();
+          });
+        });
+
+        // Input Real-Time pada Kartu File (Jika pengguna ingin menyempurnakan hasil otomatis)
+        el.itemsContainer.addEventListener('input', (e) => {
+          const field = e.target.dataset.field;
+          if (!field) return;
+          const cardEl = e.target.closest('.item-card');
+          if (!cardEl) return;
+          const item = state.items.find((it) => it.id === cardEl.dataset.id);
+          if (!item) return;
+
+          item[field] = e.target.value;
+          refreshCardValidationUI(cardEl, item);
+          saveToStorage(false);
+        });
+
+        el.itemsContainer.addEventListener('change', (e) => {
+          const field = e.target.dataset.field;
+          if (field !== 'category') return;
+          const cardEl = e.target.closest('.item-card');
+          if (!cardEl) return;
+          const item = state.items.find((it) => it.id === cardEl.dataset.id);
+          if (!item) return;
+
+          item.category = e.target.value;
+          item.shutterstockCategory = getShutterstockCategory(item.category);
+          saveToStorage(true);
+        });
+
+        // Aksi pada Kartu File
+        el.itemsContainer.addEventListener('click', async (e) => {
+          const actionBtn = e.target.closest('[data-action]');
+          if (!actionBtn) return;
+
+          const action = actionBtn.dataset.action;
+          const cardEl = actionBtn.closest('.item-card');
+          const id = actionBtn.dataset.id || (cardEl ? cardEl.dataset.id : null);
+          const idx = state.items.findIndex((it) => it.id === id);
+          if (idx === -1) return;
+
+          if (action === 'delete-item') {
+            if (mediaUrlCache.has(id)) {
+              URL.revokeObjectURL(mediaUrlCache.get(id));
+              mediaUrlCache.delete(id);
+            }
+            visualMetaCache.delete(id);
+            const removedName = state.items[idx].filename;
+            state.items.splice(idx, 1);
+            saveToStorage(true);
+            renderAllItems();
+            updateDashboardStats();
+            showToast(`"${removedName}" dihapus dari batch.`, 'info');
+          } else if (action === 'regenerate-item') {
+            const curr = state.items[idx];
+            await autoGenerateForItem(curr);
+            saveToStorage(true);
+            renderAllItems();
+            updateDashboardStats();
+            showToast(`Metadata untuk "${curr.filename}" berhasil digenerate ulang.`, 'success');
+          } else if (action === 'dedupe-item') {
+            state.items[idx].keywords = deduplicateKeywordString(state.items[idx].keywords);
+            saveToStorage(true);
+            renderAllItems();
+            updateDashboardStats();
+            showToast('Kata kunci duplikat berhasil dirapikan.', 'success');
+          } else if (action === 'clean-forbidden-item') {
+            const curr = state.items[idx];
+            curr.title = stripForbiddenFromText(curr.title, false);
+            curr.keywords = stripForbiddenFromText(curr.keywords, true);
+            saveToStorage(true);
+            renderAllItems();
+            updateDashboardStats();
+            showToast('Kata terlarang berhasil dihapus.', 'success');
+          } else if (action === 'preview-media') {
+            const curr = state.items[idx];
+            const url = mediaUrlCache.get(curr.id);
+            if (!url) return;
+            el.mediaModalTitle.textContent = curr.filename;
+            if (curr.isVideo) {
+              el.mediaModalBody.innerHTML = `<video src="${url}" controls autoplay class="max-h-[68vh] max-w-full rounded-lg"></video>`;
+            } else {
+              el.mediaModalBody.innerHTML = `<img src="${url}" alt="${escapeHtml(curr.filename)}" class="max-h-[68vh] max-w-full object-contain rounded-lg" />`;
+            }
+            openModal(el.mediaModal);
+          }
+        });
+
+        // Ekspor & Pratinjau CSV
+        el.btnExportCsv.addEventListener('click', downloadCsvFile);
+        el.btnPreviewCsv.addEventListener('click', openCsvPreviewModal);
+        el.btnCloseCsvPreview.addEventListener('click', () => closeModal(el.csvPreviewModal));
+        el.btnDownloadFromPreview.addEventListener('click', () => {
+          downloadCsvFile();
+          closeModal(el.csvPreviewModal);
+        });
+
+        el.btnCopyCsvText.addEventListener('click', () => {
+          try {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = el.csvPreviewContent.textContent;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+            showToast('Teks CSV berhasil disalin ke clipboard.', 'success');
+          } catch (err) {
+            showToast('Gagal menyalin teks CSV.', 'error');
+          }
+        });
+
+        // Modal Reset
+        el.btnResetBatch.addEventListener('click', () => {
+          if (state.items.length === 0 && !localStorage.getItem(STORAGE_KEY)) {
+            showToast('Batch sudah kosong.', 'info');
+            return;
+          }
+          openModal(el.resetModal);
+        });
+        el.btnCancelReset.addEventListener('click', () => closeModal(el.resetModal));
+        el.btnConfirmReset.addEventListener('click', executeResetBatch);
+
+        // Modal Daftar Kata Terlarang
+        el.btnShowForbiddenList.addEventListener('click', () => openModal(el.forbiddenModal));
+        el.btnCloseForbiddenModal.addEventListener('click', () => closeModal(el.forbiddenModal));
+        el.btnOkForbiddenModal.addEventListener('click', () => closeModal(el.forbiddenModal));
+
+        // Modal Pratinjau Media
+        el.btnCloseMediaModal.addEventListener('click', () => {
+          el.mediaModalBody.innerHTML = '';
+          closeModal(el.mediaModal);
+        });
+
+        [el.resetModal, el.csvPreviewModal, el.forbiddenModal, el.mediaModal].forEach((modal) => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+              if (modal === el.mediaModal) el.mediaModalBody.innerHTML = '';
+              closeModal(modal);
+            }
+          });
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            el.mediaModalBody.innerHTML = '';
+            closeModal(el.resetModal);
+            closeModal(el.csvPreviewModal);
+            closeModal(el.forbiddenModal);
+            closeModal(el.mediaModal);
+          }
+        });
+      }
+
+      /* =========================================================================
+       * 12. INISIALISASI APLIKASI
+       * ========================================================================= */
+      function init() {
+        loadFromStorage();
+
+        el.autoGenOnUpload.checked = state.autoGenOnUpload;
+        el.autoContextInput.value = state.autoContext;
+        el.autoNicheSelect.value = state.autoNiche;
+        el.autoKeywordCount.value = state.autoKeywordCount;
+        el.autoKeywordCountLabel.textContent = state.autoKeywordCount;
+
+        el.forbiddenWordsTagList.innerHTML = FORBIDDEN_WORDS.map(
+          (w) => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(w)}</span>`
+        ).join('');
+
+        syncAgencyUI();
+        renderAllItems();
+        updateDashboardStats();
+        bindEvents();
+
+        if (state.items.length > 0) {
+          el.autosaveText.textContent = `Dipulihkan (${state.items.length} file)`;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
