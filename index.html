@@ -1320,8 +1320,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
           }
         };
 
-        const retries = 3;
-        let delay = 1000;
+        const retries = 4;
+        let delay = 2000;
 
         for (let attempt = 0; attempt <= retries; attempt++) {
           try {
@@ -1333,8 +1333,9 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
             if (!res.ok) {
               if (res.status === 429 && attempt < retries) {
+                // Rate limit tercapai, tunggu jeda lebih lama agar kuota per menit pulih
                 await new Promise((r) => setTimeout(r, delay));
-                delay *= 2;
+                delay = Math.min(delay * 2, 8000);
                 continue;
               }
               throw new Error(`Server returned ${res.status}`);
@@ -1349,7 +1350,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
           } catch (err) {
             if (attempt < retries) {
               await new Promise((r) => setTimeout(r, delay));
-              delay *= 2;
+              delay = Math.min(delay * 2, 8000);
             } else {
               throw err;
             }
@@ -1517,14 +1518,29 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.btnGenerateAll.disabled = true;
         const originalHtml = el.btnGenerateAll.innerHTML;
         const total = state.items.length;
-        const modeLabel = state.engine === 'server' ? 'AI Server' : 'Lokal';
+        const isServer = state.engine === 'server';
+        const modeLabel = isServer ? 'AI Server' : 'Lokal';
 
         try {
           for (let i = 0; i < total; i++) {
             el.btnGenerateAll.innerHTML = `<span>Memproses ${i + 1}/${total} via ${modeLabel}...</span>`;
-            await autoGenerateForItem(state.items[i]);
-            renderAllItems();
-            updateDashboardStats();
+            state.items[i].isGenerating = true;
+            renderSingleCard(state.items[i].id);
+
+            try {
+              await autoGenerateForItem(state.items[i]);
+            } catch (err) {
+              console.error(`Gagal generate otomatis untuk ${state.items[i].filename}:`, err);
+            } finally {
+              state.items[i].isGenerating = false;
+              renderSingleCard(state.items[i].id);
+              updateDashboardStats();
+            }
+
+            // Jeda cerdas antar file untuk AI server agar tidak melanggar limit RPM
+            if (isServer && i < total - 1) {
+              await new Promise((resolve) => setTimeout(resolve, 800));
+            }
           }
           saveToStorage(true);
           showToast(`Metadata selesai digenerate untuk ${total} file via ${modeLabel}!`, 'success');
@@ -1535,6 +1551,41 @@ Please analyze the visual content of this image/frame and provide optimal micros
           el.btnGenerateAll.disabled = false;
           el.btnGenerateAll.innerHTML = originalHtml;
         }
+      }
+
+      /** Memproses antrean generate otomatis di latar belakang secara aman & bertahap */
+      async function processGenerationQueue(itemList) {
+        if (!itemList || itemList.length === 0) return;
+
+        const total = itemList.length;
+        const isServer = state.engine === 'server';
+        const modeLabel = isServer ? 'AI Server' : 'Lokal';
+        el.autosaveText.textContent = `Menganalisis ${total} file...`;
+
+        for (let i = 0; i < total; i++) {
+          const item = itemList[i];
+          item.isGenerating = true;
+          renderSingleCard(item.id);
+          el.autosaveText.textContent = `Menganalisis (${i + 1}/${total})...`;
+
+          try {
+            await autoGenerateForItem(item);
+          } catch (err) {
+            console.error(`Gagal generate otomatis untuk ${item.filename}:`, err);
+          } finally {
+            item.isGenerating = false;
+            renderSingleCard(item.id);
+            updateDashboardStats();
+          }
+
+          // Beri jeda kecil antar request jika memakai AI Server agar tidak terkena limit API per menit
+          if (isServer && i < total - 1) {
+            await new Promise((resolve) => setTimeout(resolve, 800));
+          }
+        }
+
+        saveToStorage(true);
+        showToast(`Selesai menganalisis ${total} file (${modeLabel})!`, 'success');
       }
 
       /* =========================================================================
@@ -1628,6 +1679,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
         const files = Array.from(fileList);
         const newlyAddedItems = [];
+        const itemsToGenerate = [];
         let restoredCount = 0;
         let rejectedExtCount = 0;
         let skippedLimitCount = 0;
@@ -1652,6 +1704,12 @@ Please analyze the visual content of this image/frame and provide optimal micros
             visualMetaCache.delete(existingItem.id);
             existingItem.fileSize = file.size;
             restoredCount++;
+
+            // Jika item lama belum memiliki judul/kata kunci dan mode auto aktif, ikutkan ke generate
+            if ((!existingItem.title && !existingItem.keywords) && state.autoGenOnUpload) {
+              existingItem.isGenerating = true;
+              itemsToGenerate.push(existingItem);
+            }
             continue;
           }
 
@@ -1674,20 +1732,27 @@ Please analyze the visual content of this image/frame and provide optimal micros
             keywords: '',
             category: '8',
             shutterstockCategory: getShutterstockCategory('8'),
-            visualBadges: []
+            visualBadges: [],
+            isGenerating: state.autoGenOnUpload
           };
           state.items.push(newItem);
           newlyAddedItems.push(newItem);
+
+          if (state.autoGenOnUpload) {
+            itemsToGenerate.push(newItem);
+          }
         }
 
-        // Jalankan Generate Otomatis langsung pada file yang baru masuk jika aktif
-        if (newlyAddedItems.length > 0 && state.autoGenOnUpload) {
-          await Promise.all(newlyAddedItems.map((it) => autoGenerateForItem(it)));
-          showToast(`${newlyAddedItems.length} file ditambahkan & metadata langsung digenerate otomatis!`, 'success');
-        } else if (newlyAddedItems.length > 0) {
-          showToast(`${newlyAddedItems.length} file berhasil ditambahkan ke batch.`, 'success');
+        // KRUSIAL: Langsung render ke antarmuka detik ini juga agar user langsung melihat 30 file masuk!
+        if (newlyAddedItems.length > 0 || restoredCount > 0) {
+          renderAllItems();
+          updateDashboardStats();
+          saveToStorage(true);
         }
 
+        if (newlyAddedItems.length > 0) {
+          showToast(`${newlyAddedItems.length} file berhasil ditambahkan.`, 'success');
+        }
         if (restoredCount > 0) {
           showToast(`Pratinjau dipulihkan untuk ${restoredCount} file yang sudah ada.`, 'info');
         }
@@ -1698,10 +1763,9 @@ Please analyze the visual content of this image/frame and provide optimal micros
           showToast(`Batas maksimal ${MAX_FILES} file tercapai (${skippedLimitCount} file dilewati).`, 'error');
         }
 
-        if (newlyAddedItems.length > 0 || restoredCount > 0) {
-          saveToStorage(true);
-          renderAllItems();
-          updateDashboardStats();
+        // Jalankan pemrosesan metadata secara antrean di latar belakang
+        if (itemsToGenerate.length > 0) {
+          processGenerationQueue(itemsToGenerate);
         }
       }
 
@@ -1825,6 +1889,18 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.itemsContainer.appendChild(fragment);
       }
 
+      /** Memperbarui render satu kartu saja secara instan tanpa me-render ulang seluruh halaman */
+      function renderSingleCard(itemId) {
+        const idx = state.items.findIndex((it) => it.id === itemId);
+        if (idx === -1) return;
+        const item = state.items[idx];
+        const cardEl = document.querySelector(`.item-card[data-id="${itemId}"]`);
+        if (!cardEl) return;
+        const v = validateItem(item);
+        cardEl.className = buildCardClass(v);
+        cardEl.innerHTML = buildItemCardHtml(item, idx, v);
+      }
+
       function buildCardClass(v) {
         const base = 'item-card bg-white rounded-2xl border shadow-sm p-4 sm:p-5 transition-all';
         if (v.hasDanger) return `${base} border-rose-300 ring-1 ring-rose-100`;
@@ -1839,7 +1915,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
         if (mediaUrl && !item.isVideo) {
           return `
             <button type="button" data-action="preview-media" data-id="${item.id}" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 group cursor-pointer block">
-              <img src="${mediaUrl}" alt="${escapeHtml(item.filename)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img src="${mediaUrl}" alt="${escapeHtml(item.filename)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/70 text-white backdrop-blur-xs">${escapeHtml(extLabel)}</span>
             </button>`;
         }
@@ -1933,7 +2009,10 @@ Please analyze the visual content of this image/frame and provide optimal micros
             <!-- Kolom Kiri: Pratinjau, Info File & Aksi Ringkas -->
             <div class="md:col-span-3 lg:col-span-2 flex flex-col gap-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-800">#${index + 1}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-800">#${index + 1}</span>
+                  ${item.isGenerating ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 animate-pulse"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>Menganalisis...</span>' : ''}
+                </div>
                 <button type="button" data-action="delete-item" data-id="${item.id}" title="Hapus file ini" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -1950,11 +2029,11 @@ Please analyze the visual content of this image/frame and provide optimal micros
                 ${visualTagsHtml}
               </div>
 
-              <button type="button" data-action="regenerate-item" data-id="${item.id}" class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button type="button" data-action="regenerate-item" data-id="${item.id}" ${item.isGenerating ? 'disabled' : ''} class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg class="w-3.5 h-3.5 shrink-0 ${item.isGenerating ? 'animate-spin' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
-                Generate Ulang
+                ${item.isGenerating ? 'Menganalisis...' : 'Generate Ulang'}
               </button>
             </div>
 
@@ -2204,8 +2283,11 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.btnEmptyChoose.addEventListener('click', () => el.fileInput.click());
 
         el.fileInput.addEventListener('change', (e) => {
-          handleFilesAdded(e.target.files);
+          const selectedFiles = e.target.files ? Array.from(e.target.files) : [];
           e.target.value = '';
+          if (selectedFiles.length > 0) {
+            handleFilesAdded(selectedFiles);
+          }
         });
 
         ['dragenter', 'dragover'].forEach((evtName) => {
@@ -2226,7 +2308,10 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
         el.dropZone.addEventListener('drop', (e) => {
           if (e.dataTransfer && e.dataTransfer.files) {
-            handleFilesAdded(e.dataTransfer.files);
+            const droppedFiles = Array.from(e.dataTransfer.files);
+            if (droppedFiles.length > 0) {
+              handleFilesAdded(droppedFiles);
+            }
           }
         });
 
@@ -2365,11 +2450,20 @@ Please analyze the visual content of this image/frame and provide optimal micros
             showToast(`"${removedName}" dihapus dari batch.`, 'info');
           } else if (action === 'regenerate-item') {
             const curr = state.items[idx];
-            await autoGenerateForItem(curr);
-            saveToStorage(true);
-            renderAllItems();
-            updateDashboardStats();
-            showToast(`Metadata untuk "${curr.filename}" berhasil digenerate ulang.`, 'success');
+            curr.isGenerating = true;
+            renderSingleCard(curr.id);
+            try {
+              await autoGenerateForItem(curr);
+              showToast(`Metadata untuk "${curr.filename}" berhasil digenerate ulang.`, 'success');
+            } catch (err) {
+              console.error(err);
+              showToast(`Gagal generate ulang "${curr.filename}".`, 'error');
+            } finally {
+              curr.isGenerating = false;
+              saveToStorage(true);
+              renderSingleCard(curr.id);
+              updateDashboardStats();
+            }
           } else if (action === 'dedupe-item') {
             state.items[idx].keywords = deduplicateKeywordString(state.items[idx].keywords);
             saveToStorage(true);
