@@ -268,11 +268,13 @@
             <label for="autoNicheSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Fokus Niche / Kategori</label>
             <select id="autoNicheSelect" class="w-full px-3 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
               <option value="auto">Otomatis (Deteksi AI Server)</option>
+              <option value="celebration">Perayaan & Liburan (Holidays/Christmas)</option>
+              <option value="people">Orang & Keluarga (People)</option>
+              <option value="lifestyle">Gaya Hidup & Momen (Lifestyle)</option>
               <option value="nature">Alam & Pemandangan</option>
               <option value="business">Bisnis & Kantor</option>
               <option value="food">Makanan & Minuman</option>
               <option value="technology">Teknologi & Digital</option>
-              <option value="lifestyle">Gaya Hidup & Orang</option>
               <option value="architecture">Bangunan & Arsitektur</option>
               <option value="graphic">Grafis & Latar Belakang</option>
               <option value="animals">Hewan & Satwa</option>
@@ -611,7 +613,8 @@
         kota: 'city', gedung: 'building', rumah: 'house', bangunan: 'architecture', jembatan: 'bridge',
         jalan: 'street', jalanan: 'road', lampu: 'street light', interior: 'interior', kamar: 'room', ruang: 'space',
         mobil: 'car', motor: 'motorcycle', sepeda: 'bicycle', kereta: 'train', pesawat: 'airplane', kapal: 'boat', perahu: 'boat',
-        orang: 'people', pria: 'man', wanita: 'woman', anak: 'child', keluarga: 'family', teman: 'friends',
+        orang: 'people', pria: 'man', wanita: 'woman', anak: 'children', bocah: 'kids', bayi: 'baby', keluarga: 'family', teman: 'friends',
+        kado: 'present', hadiah: 'gift', natal: 'christmas', buka: 'opening', membuka: 'opening', pesta: 'party', perayaan: 'celebration',
         senyum: 'smile', potret: 'portrait', tangan: 'hand', berjalan: 'walking', duduk: 'sitting', santai: 'relaxing',
         olahraga: 'sport', lari: 'running', gym: 'fitness', renang: 'swimming', bola: 'ball', yoga: 'yoga',
         hewan: 'animal', kucing: 'cat', anjing: 'dog', burung: 'bird', ikan: 'fish', kupu: 'butterfly', satwa: 'wildlife',
@@ -622,8 +625,54 @@
         merah: 'red', biru: 'blue', hijau: 'green', kuning: 'yellow', putih: 'white', hitam: 'black', emas: 'golden', oranye: 'orange', ungu: 'purple', coklat: 'brown'
       };
 
+      /** Mengurai bentuk jamak/imbuhan kata bahasa Inggris agar pencocokan cerdas & fleksibel */
+      function stemWord(word) {
+        if (!word || word.length < 3) return word || '';
+        const w = word.toLowerCase().trim();
+        if (w === 'children') return 'child';
+        if (w === 'people') return 'person';
+        if (w === 'men') return 'man';
+        if (w === 'women') return 'woman';
+        if (w === 'presents') return 'present';
+        if (w === 'gifts') return 'gift';
+        if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+        if (w.endsWith('ing') && w.length > 5) return w.slice(0, -3);
+        if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1);
+        return w;
+      }
+
+      function matchTrigger(token, trigger) {
+        if (!token || !trigger) return false;
+        if (token === trigger) return true;
+        const sToken = stemWord(token);
+        const sTrigger = stemWord(trigger);
+        if (sToken === sTrigger || sToken === trigger || token === sTrigger) return true;
+        if (token.startsWith(trigger) || trigger.startsWith(token)) {
+          if (Math.min(token.length, trigger.length) >= 4) return true;
+        }
+        return false;
+      }
+
       // Basis pengetahuan klaster niche microstock (kategori, pemicu kata, frasa judul, & bank keyword komersial)
       const NICHE_PROFILES = {
+        celebration: {
+          adobeCategory: '13', // People / Lifestyle
+          triggers: ['christmas', 'xmas', 'present', 'presents', 'gift', 'gifts', 'holiday', 'holidays', 'celebration', 'celebrating', 'celebrate', 'party', 'birthday', 'festival', 'festive', 'santa', 'box', 'boxes', 'ribbon', 'surprise', 'opening', 'winter', 'december', 'eve', 'tradition', 'merry', 'seasonal', 'cheer', 'anniversary'],
+          titleLead: 'Joyful holiday celebration with gifts',
+          keywords: ['christmas', 'xmas', 'holiday', 'present', 'presents', 'gift', 'gifts', 'celebration', 'festive', 'december', 'winter', 'family', 'children', 'happy', 'joyful', 'surprise', 'opening', 'tree', 'season', 'seasonal', 'together', 'tradition', 'cheer', 'cheerful', 'ribbon', 'box', 'celebrating', 'eve', 'joy', 'love', 'indoor', 'cozy']
+        },
+        people: {
+          adobeCategory: '13',
+          triggers: ['people', 'person', 'child', 'children', 'kid', 'kids', 'boy', 'boys', 'girl', 'girls', 'baby', 'babies', 'toddler', 'toddlers', 'family', 'families', 'parent', 'parents', 'father', 'mother', 'dad', 'mom', 'brother', 'sister', 'couple', 'man', 'men', 'woman', 'women', 'adult', 'senior', 'elderly', 'portrait', 'face', 'smile', 'smiling', 'daughter', 'son', 'youth', 'teen', 'friend', 'friends', 'human', 'generation', 'candid'],
+          titleLead: 'Happy family and people portrait',
+          keywords: ['people', 'family', 'children', 'child', 'kids', 'happy', 'happiness', 'portrait', 'smile', 'smiling', 'together', 'togetherness', 'love', 'joy', 'joyful', 'cheerful', 'bonding', 'relationship', 'cute', 'authentic', 'indoor', 'lifestyle', 'candid', 'moment', 'daylight', 'emotion', 'care', 'generations']
+        },
+        lifestyle: {
+          adobeCategory: '12',
+          triggers: ['lifestyle', 'relaxing', 'home', 'living', 'casual', 'fashion', 'wellness', 'daily', 'cozy', 'comfort', 'morning', 'leisure', 'hobby', 'indoor', 'routine', 'modern living', 'rest', 'peaceful'],
+          titleLead: 'Authentic cozy lifestyle moment',
+          keywords: ['lifestyle', 'authentic', 'casual', 'everyday', 'modern', 'happy', 'relaxing', 'leisure', 'comfort', 'home', 'wellness', 'moment', 'living', 'contemporary', 'harmony', 'balance', 'daylight', 'indoor', 'cozy', 'natural', 'peaceful', 'activity', 'feeling', 'warmth', 'atmosphere']
+        },
         nature: {
           adobeCategory: '11',
           triggers: ['nature', 'landscape', 'mountain', 'forest', 'beach', 'ocean', 'sea', 'river', 'lake', 'waterfall', 'sky', 'cloud', 'sunset', 'sunrise', 'morning', 'mist', 'fog', 'valley', 'hill', 'island', 'rice', 'paddy', 'tropical', 'wilderness', 'rain', 'horizon', 'scenic', 'outdoor', 'environment'],
@@ -638,7 +687,7 @@
         },
         food: {
           adobeCategory: '7',
-          triggers: ['food', 'drink', 'coffee', 'tea', 'milk', 'cafe', 'restaurant', 'culinary', 'meal', 'breakfast', 'lunch', 'dinner', 'dish', 'rice', 'noodle', 'bread', 'cake', 'dessert', 'fruit', 'vegetable', 'kitchen', 'cooking', 'delicious', 'cup', 'glass', 'juice', 'bakery', 'snack', 'satay', 'salad', 'espresso', 'latte'],
+          triggers: ['food', 'drink', 'coffee', 'tea', 'milk', 'cafe', 'restaurant', 'culinary', 'meal', 'breakfast', 'lunch', 'dinner', 'dish', 'rice', 'noodle', 'bread', 'cake', 'dessert', 'fruit', 'vegetable', 'kitchen', 'cooking', 'delicious', 'cup', 'glass', 'juice', 'bakery', 'snack', 'satay', 'salad', 'espresso', 'latte', 'cheese', 'recipe', 'tasty', 'gourmet', 'dining'],
           titleLead: 'Fresh culinary gourmet presentation',
           keywords: ['food', 'culinary', 'fresh', 'delicious', 'gourmet', 'tasty', 'nutrition', 'healthy', 'ingredient', 'dining', 'restaurant', 'cafe', 'cuisine', 'meal', 'homemade', 'organic', 'appetizing', 'menu', 'table', 'plate', 'flavor', 'cooking', 'diet', 'lifestyle', 'closeup', 'beverage', 'snack', 'artisan']
         },
@@ -647,12 +696,6 @@
           triggers: ['technology', 'tech', 'digital', 'computer', 'coding', 'code', 'software', 'network', 'data', 'server', 'cyber', 'ai', 'future', 'futuristic', 'circuit', 'smartphone', 'screen', 'device', 'innovation', 'internet', 'electronic', 'robot', 'virtual', 'analytics'],
           titleLead: 'Modern digital technology concept',
           keywords: ['technology', 'digital', 'innovation', 'future', 'futuristic', 'modern', 'data', 'network', 'connection', 'internet', 'cyber', 'computing', 'software', 'electronic', 'device', 'science', 'smart', 'information', 'system', 'communication', 'global', 'virtual', 'analytics', 'cybersecurity', 'automation', 'abstract', 'business', 'screen']
-        },
-        lifestyle: {
-          adobeCategory: '12',
-          triggers: ['people', 'lifestyle', 'person', 'man', 'woman', 'child', 'family', 'friends', 'portrait', 'smile', 'happy', 'hand', 'walking', 'sitting', 'relaxing', 'home', 'living', 'casual', 'fashion', 'wellness', 'daily', 'morning', 'coffee', 'leisure', 'hobby'],
-          titleLead: 'Authentic everyday lifestyle moment',
-          keywords: ['lifestyle', 'people', 'authentic', 'casual', 'everyday', 'modern', 'happy', 'happiness', 'positive', 'relaxing', 'leisure', 'comfort', 'home', 'wellness', 'moment', 'living', 'activity', 'real', 'human', 'contemporary', 'candid', 'expression', 'harmony', 'balance', 'daylight', 'indoor', 'natural', 'urban']
         },
         architecture: {
           adobeCategory: '2',
@@ -1148,7 +1191,7 @@
           return forcedNiche;
         }
 
-        let bestKey = 'graphic';
+        let bestKey = 'lifestyle';
         let bestScore = 0;
 
         for (const [key, profile] of Object.entries(NICHE_PROFILES)) {
@@ -1156,7 +1199,12 @@
           for (const tk of tokens) {
             const parts = tk.split(' ');
             for (const p of parts) {
-              if (profile.triggers.includes(p)) score += 3;
+              for (const trigger of profile.triggers) {
+                if (matchTrigger(p, trigger)) {
+                  score += 4;
+                  break;
+                }
+              }
             }
           }
           if (score > bestScore) {
@@ -1165,12 +1213,10 @@
           }
         }
 
-        // Jika nama file murni angka (tanpa kata kunci), gunakan petunjuk visual!
+        // Jika nama file tidak memiliki kata kunci jelas, gunakan petunjuk visual yang netral
         if (bestScore === 0) {
           if (visual.hasTransparency || visual.whiteBackground) return 'graphic';
-          if (visual.colors.includes('green')) return 'nature';
-          if (visual.colors.includes('blue') || visual.colors.includes('teal')) return 'nature';
-          if (visual.colors.includes('orange') || visual.colors.includes('brown')) return 'food';
+          if (visual.colors.includes('green') || visual.colors.includes('blue') || visual.colors.includes('teal')) return 'nature';
           return 'lifestyle';
         }
 
@@ -1277,9 +1323,10 @@
         const systemPrompt = `You are a world-class microstock keywording and metadata specialist for Adobe Stock, Shutterstock, and Freepik.
 Visually analyze the provided image or video frame with high precision:
 1. Title: Create an authentic, commercially attractive English title describing what is ACTUALLY seen in the image (subject, action, setting, lighting, mood). Length: 60-180 characters. NEVER include prohibited trademark names (e.g., Apple, Nike, Disney, Marvel, Sony, etc.) or words like "wide angle view", "photoshop", "watermark", "logo", "brand".
-2. Keywords: Produce an array of EXACTLY ${targetKwCount} relevant English keywords in order of buyer intent (primary subject first, then secondary objects, actions, setting, atmosphere, commercial concept). No trademarks, no duplicates.
-3. Category: Select the best Adobe Stock category number from '1' to '21' ('1' Animals, '2' Architecture, '3' Business, '4' Drinks, '7' Food, '8' Graphic Resources, '11' Landscapes, '12' Lifestyle, '14' Plants, '18' Sports, '19' Technology, '20' Transport, '21' Travel).
-4. ShutterstockCategory: Matching official Shutterstock category name.`;
+2. Keywords: Produce an array of EXACTLY ${targetKwCount} relevant English keywords in order of buyer intent (primary subject first, then secondary objects, actions, setting, atmosphere, commercial concept). No trademarks, no duplicates. For people/family/children opening presents or celebrating, focus strictly on family, holidays, celebration, and emotion—never mention food or dining unless food is clearly the central subject.
+3. Category: Select the best Adobe Stock category number from '1' to '21':
+'1' Animals, '2' Buildings and Architecture, '3' Business, '4' Drinks, '5' The Environment, '6' States of Mind, '7' Food, '8' Graphic Resources, '9' Hobbies and Leisure, '10' Industry, '11' Landscapes, '12' Lifestyle, '13' People, '14' Plants and Flowers, '15' Culture and Religion, '16' Science, '17' Social Issues, '18' Sports, '19' Technology, '20' Transport, '21' Travel. (For family, children, and people celebrating or opening gifts, choose '13' People or '12' Lifestyle; NEVER choose '7' Food).
+4. ShutterstockCategory: Matching official Shutterstock category name (e.g., 'People', 'Holidays', 'Lifestyle').`;
 
         const userPrompt = `Filename: "${item.filename}". Optional user topic hint: "${state.autoContext}". Focus Niche hint: "${state.autoNiche}".
 Please analyze the visual content of this image/frame and provide optimal microstock metadata in valid JSON.`;
@@ -1451,7 +1498,14 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
         // 3. Penentuan Kategori Otomatis
         let adobeCategory = profile.adobeCategory;
-        if (adobeCategory === '7' && combinedTokens.some((t) => ['coffee', 'tea', 'drink', 'milk', 'juice', 'cup', 'glass', 'espresso', 'latte', 'beverage'].includes(t))) {
+
+        // Cek jika mendeteksi kado/perayaan dengan anak-anak atau keluarga
+        if (nicheKey === 'celebration') {
+          const hasPeople = combinedTokens.some((t) =>
+            ['children', 'child', 'kid', 'kids', 'family', 'people', 'person', 'boy', 'girl', 'baby', 'parents'].some((p) => matchTrigger(t, p))
+          );
+          adobeCategory = hasPeople ? '13' : '12'; // 13 - People atau 12 - Lifestyle
+        } else if (adobeCategory === '7' && combinedTokens.some((t) => ['coffee', 'tea', 'drink', 'milk', 'juice', 'cup', 'glass', 'espresso', 'latte', 'beverage'].includes(t))) {
           adobeCategory = '4';
         }
 
