@@ -56,7 +56,16 @@ async function handleGeminiProxy(request, env) {
   }
 
   const geminiPayload = body?.payload || body;
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3-flash-preview'];
+
+  // Prioritaskan model Flash-Lite & Flash terbaru yang aktif di Free Tier dengan kuota lebih lega
+  const models = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-3.8-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash'
+  ];
+
   let lastError = 'Gagal terhubung ke Google Gemini API.';
   let lastStatus = 502;
 
@@ -84,10 +93,11 @@ async function handleGeminiProxy(request, env) {
       lastStatus = res.status;
       lastError = data?.error?.message || `HTTP ${res.status} pada model ${model}`;
 
-      // Jika API Key ditolak (401/403), hentikan percobaan ke model lain
+      // Jika API Key memang tidak valid (401/403), hentikan percobaan ke model lain
       if (res.status === 401 || res.status === 403) {
         break;
       }
+      // Jika 429 (limit habis) atau 404 (model tidak tersedia), lanjut otomatis ke model berikutnya
     } catch (err) {
       lastError = err?.message || 'Network error ke Google API';
     }
