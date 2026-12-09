@@ -45,7 +45,7 @@
             </h1>
             <span id="engineBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              AI Vision Server (Gemini 3 Flash)
+              AI Vision Server (Gemini Flash)
             </span>
           </div>
           <p class="text-xs text-slate-500">Generator Metadata Microstock Berbasis AI Vision Server</p>
@@ -225,7 +225,7 @@
           </div>
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-900">Mesin Generate Metadata: AI Vision Server</h2>
-            <p class="text-xs text-slate-500">Menganalisis objek visual nyata, aksi subjek, dan komposisi gambar via server AI (Gemini 3 Flash) untuk akurasi microstock maksimal.</p>
+            <p class="text-xs text-slate-500">Menganalisis objek visual nyata, aksi subjek, dan komposisi gambar via server AI (Gemini Flash) untuk akurasi microstock maksimal.</p>
           </div>
         </div>
 
@@ -312,7 +312,30 @@
             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
             <span><strong>Mode AI Vision Server Aktif:</strong> Menggunakan Cloudflare Pages Proxy (<code>/api/gemini</code>) atau API Key pribadi di pengaturan Server AI.</span>
           </div>
-          <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>
+          <span class="text-[11px] font-semibold text-sky-600">Model: Auto (Gemini 2.5 / 3 Flash)</span>
+        </div>
+
+        <!-- Banner Diagnostik Error AI Server (Muncul jika terjadi error koneksi/server) -->
+        <div id="aiErrorBanner" class="hidden mt-3 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0 flex-1">
+            <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            <div class="min-w-0">
+              <p class="font-bold text-rose-900">Kendala AI Server Terdeteksi</p>
+              <p id="aiErrorBannerText" class="text-rose-700 mt-0.5 break-words"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnOpenSettingsFromBanner" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+              Atur Server AI
+            </button>
+            <button id="btnDismissAiError" type="button" aria-label="Tutup peringatan error AI" class="p-1 rounded-lg text-rose-500 hover:bg-rose-100 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -514,6 +537,18 @@
             class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition"
           />
         </div>
+
+        <div>
+          <label for="selectAiModel" class="block font-bold text-slate-700 mb-1.5">
+            Model AI Vision <span class="font-normal text-slate-500">(Berlaku untuk API Key Pribadi)</span>
+          </label>
+          <select id="selectAiModel" class="w-full px-3 py-2.5 text-xs bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+            <option value="auto">Otomatis — Stabil &amp; Fallback (Disarankan)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Stabil &amp; Cepat)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Ringan &amp; Stabil)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Generasi Terbaru)</option>
+          </select>
+        </div>
       </div>
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-2.5">
@@ -545,6 +580,7 @@
        * ========================================================================= */
       const STORAGE_KEY = 'metazall_v2_auto_state';
       const CLOUDFLARE_PROXY_URL = '/api/gemini';
+      const AI_REQUEST_TIMEOUT_MS = 45000;
       const MAX_FILES = 50;
       const MAX_TITLE_CHARS = 200;
       const MIN_IDEAL_KEYWORDS = 15;
@@ -756,6 +792,7 @@
         agency: 'adobe',
         engine: 'server',
         customApiKey: '',
+        aiModel: 'auto',
         autoGenOnUpload: true,
         autoContext: '',
         autoNiche: 'auto',
@@ -795,6 +832,10 @@
         autosaveText: document.getElementById('autosaveText'),
         engineBadge: document.getElementById('engineBadge'),
         engineNoticeBar: document.getElementById('engineNoticeBar'),
+        aiErrorBanner: document.getElementById('aiErrorBanner'),
+        aiErrorBannerText: document.getElementById('aiErrorBannerText'),
+        btnOpenSettingsFromBanner: document.getElementById('btnOpenSettingsFromBanner'),
+        btnDismissAiError: document.getElementById('btnDismissAiError'),
         btnEngineServer: document.getElementById('btnEngineServer'),
         btnEngineLocal: document.getElementById('btnEngineLocal'),
         btnAiSettings: document.getElementById('btnAiSettings'),
@@ -805,6 +846,7 @@
         btnClearApiKey: document.getElementById('btnClearApiKey'),
         btnSaveAiSettings: document.getElementById('btnSaveAiSettings'),
         inputCustomApiKey: document.getElementById('inputCustomApiKey'),
+        selectAiModel: document.getElementById('selectAiModel'),
         autoGenOnUpload: document.getElementById('autoGenOnUpload'),
         autoContextInput: document.getElementById('autoContextInput'),
         autoNicheSelect: document.getElementById('autoNicheSelect'),
@@ -858,6 +900,16 @@
           .replace(/'/g, '&#39;');
       }
 
+      function showAiErrorBanner(message) {
+        if (!message) {
+          el.aiErrorBanner.classList.add('hidden');
+          el.aiErrorBannerText.textContent = '';
+          return;
+        }
+        el.aiErrorBannerText.textContent = message;
+        el.aiErrorBanner.classList.remove('hidden');
+      }
+
       function getShutterstockCategory(adobeCategoryId) {
         const found = ADOBE_CATEGORIES.find((c) => c.id === String(adobeCategoryId));
         return found ? found.shutterstock : 'Miscellaneous';
@@ -867,7 +919,7 @@
         if (rawCategory === null || rawCategory === undefined) return fallback;
         const str = String(rawCategory).trim();
         if (VALID_ADOBE_CATEGORY_IDS.has(str)) return str;
-        const match = str.match(/^(\d{1,2})\b/);
+        const match = str.match(/(\d{1,2})/);
         if (match && VALID_ADOBE_CATEGORY_IDS.has(match[1])) return match[1];
         return fallback;
       }
@@ -1000,7 +1052,7 @@
         setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-2');
           setTimeout(() => toast.remove(), 300);
-        }, 3500);
+        }, 3800);
       }
 
       /* =========================================================================
@@ -1246,9 +1298,10 @@
       }
 
       /* =========================================================================
-       * 5B. MESIN AI VISION SERVER (CLOUDFLARE PROXY /API/GEMINI & API KEY PRIBADI)
+       * 5B. MESIN AI VISION SERVER (PERBAIKAN PARSING, TIMEOUT & KOMPATIBILITAS)
        * ========================================================================= */
 
+      /** Mengekstrak thumbnail base64 terkompresi dengan latar putih agar PNG transparan terbaca akurat */
       function extractCompressedBase64(item) {
         if (base64ThumbnailCache.has(item.id)) {
           return Promise.resolve(base64ThumbnailCache.get(item.id));
@@ -1269,10 +1322,16 @@
               if (settled) return;
               settled = true;
               clearTimeout(timer);
+              video.onloadeddata = null;
+              video.onseeked = null;
+              video.onerror = null;
               resolve(val);
             };
 
-            const timer = setTimeout(() => finish(null), 4000);
+            const timer = setTimeout(() => {
+              if (video.readyState >= 2) captureFrame();
+              else finish(null);
+            }, 6000);
 
             const captureFrame = () => {
               try {
@@ -1287,11 +1346,13 @@
                 canvas.width = w;
                 canvas.height = h;
                 const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
                 ctx.drawImage(video, 0, 0, w, h);
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
                 const base64 = dataUrl.split(',')[1];
-                base64ThumbnailCache.set(item.id, base64);
-                finish(base64);
+                if (base64) base64ThumbnailCache.set(item.id, base64);
+                finish(base64 || null);
               } catch (e) {
                 finish(null);
               }
@@ -1299,11 +1360,15 @@
 
             video.onloadeddata = () => {
               const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
-              const targetTime = duration > 0.2 ? Math.min(1.0, duration / 2) : 0;
+              const targetTime = duration > 0.25 ? Math.min(1.0, duration / 2) : 0;
               if (Math.abs(video.currentTime - targetTime) < 0.05) {
                 captureFrame();
               } else {
-                video.currentTime = targetTime;
+                try {
+                  video.currentTime = targetTime;
+                } catch (_) {
+                  captureFrame();
+                }
               }
             };
 
@@ -1323,13 +1388,13 @@
             resolve(val);
           };
 
-          const timer = setTimeout(() => finish(null), 4000);
+          const timer = setTimeout(() => finish(null), 6000);
 
           img.onload = () => {
             try {
-              const maxDim = 800;
-              let w = img.naturalWidth || 800;
-              let h = img.naturalHeight || 800;
+              const maxDim = 768;
+              let w = img.naturalWidth || 768;
+              let h = img.naturalHeight || 768;
               if (w > maxDim || h > maxDim) {
                 if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
                 else { w = Math.round((w * maxDim) / h); h = maxDim; }
@@ -1338,11 +1403,14 @@
               canvas.width = w;
               canvas.height = h;
               const ctx = canvas.getContext('2d');
+              // Isi putih terlebih dahulu agar PNG transparan tidak berubah menjadi hitam pekat di JPEG
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
-              const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
               const base64 = dataUrl.split(',')[1];
-              base64ThumbnailCache.set(item.id, base64);
-              finish(base64);
+              if (base64) base64ThumbnailCache.set(item.id, base64);
+              finish(base64 || null);
             } catch (e) {
               finish(null);
             }
@@ -1353,7 +1421,8 @@
         });
       }
 
-      function buildAiCandidateEndpoints(rawKey) {
+      /** Menyusun urutan kandidat endpoint berdasarkan pilihan model & jenis API Key */
+      function buildAiCandidateEndpoints(rawKey, preferredModel = 'auto') {
         const effectiveKey = (rawKey || '').trim();
         const encodedKey = encodeURIComponent(effectiveKey);
         const candidates = [];
@@ -1362,45 +1431,30 @@
           return { effectiveKey: '', candidates: [] };
         }
 
-        if (effectiveKey.startsWith('AQ.')) {
-          candidates.push(
-            {
-              label: 'Gemini API (gemini-3-flash-preview)',
-              model: 'gemini-3-flash-preview',
-              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodedKey}`
-            },
-            {
-              label: 'Vertex Express (gemini-3-flash-preview)',
-              model: 'gemini-3-flash-preview',
-              url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3-flash-preview:generateContent?key=${encodedKey}`
-            },
-            {
-              label: 'Gemini API (gemini-2.5-flash)',
-              model: 'gemini-2.5-flash',
-              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodedKey}`
-            },
-            {
-              label: 'Vertex Express (gemini-2.5-flash)',
-              model: 'gemini-2.5-flash',
-              url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodedKey}`
-            }
-          );
-        } else {
-          candidates.push(
-            {
-              label: 'Gemini API (gemini-3-flash-preview)',
-              model: 'gemini-3-flash-preview',
-              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodedKey}`
-            },
-            {
-              label: 'Gemini API (gemini-2.5-flash)',
-              model: 'gemini-2.5-flash',
-              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodedKey}`
-            }
-          );
+        // Urutan model: stabil terlebih dahulu agar tidak mudah gagal parsing / rate-limit preview
+        let modelOrder = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3-flash-preview'];
+        if (preferredModel && preferredModel !== 'auto') {
+          modelOrder = [preferredModel, ...modelOrder.filter((m) => m !== preferredModel)];
         }
 
-        if (activeAiEndpointCache && activeAiEndpointCache.key === effectiveKey) {
+        const isVertexKey = effectiveKey.startsWith('AQ.');
+
+        for (const model of modelOrder) {
+          candidates.push({
+            label: `Gemini API (${model})`,
+            model,
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodedKey}`
+          });
+          if (isVertexKey) {
+            candidates.push({
+              label: `Vertex Express (${model})`,
+              model,
+              url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodedKey}`
+            });
+          }
+        }
+
+        if (activeAiEndpointCache && activeAiEndpointCache.key === effectiveKey && activeAiEndpointCache.preferredModel === preferredModel) {
           const idx = candidates.findIndex((c) => c.url === activeAiEndpointCache.endpoint.url);
           if (idx > 0) {
             const [hit] = candidates.splice(idx, 1);
@@ -1411,28 +1465,53 @@
         return { effectiveKey, candidates };
       }
 
+      /** Fetch dengan AbortController timeout, pengecekan respon non-JSON (HTML), dan retry aman */
       async function fetchWithRetry(endpointUrl, payload, maxRetries = 2) {
         let delay = 1000;
 
         for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
+
           try {
             const res = await fetch(endpointUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
+              body: JSON.stringify(payload),
+              signal: controller.signal
             });
+
+            clearTimeout(timeoutId);
+
+            const rawBodyText = await res.text();
+            let parsedJson = null;
+            if (rawBodyText) {
+              try {
+                parsedJson = JSON.parse(rawBodyText);
+              } catch (_) {
+                parsedJson = null;
+              }
+            }
+
+            // Tangani respon HTML (misal Cloudflare Pages SPA fallback saat /api/gemini belum terpasang)
+            const looksLikeHtml = /^\s*<(?:!doctype|html)/i.test(rawBodyText || '');
+            if (looksLikeHtml) {
+              const err = new Error('Endpoint /api/gemini tidak ditemukan (server mengembalikan halaman HTML). Pasang Cloudflare Function atau isi API Key pribadi di menu Server AI.');
+              err.status = res.status;
+              err.nonRetryable = true;
+              throw err;
+            }
 
             if (!res.ok) {
               let detail = `HTTP ${res.status}`;
-              try {
-                const errJson = await res.json();
-                if (errJson?.error?.message) {
-                  detail = `HTTP ${res.status}: ${errJson.error.message}`;
-                } else if (typeof errJson?.error === 'string') {
-                  detail = `HTTP ${res.status}: ${errJson.error}`;
-                }
-              } catch (_) {
-                // Abaikan jika body error bukan JSON
+              if (parsedJson?.error?.message) {
+                detail = `HTTP ${res.status}: ${parsedJson.error.message}`;
+              } else if (typeof parsedJson?.error === 'string') {
+                detail = `HTTP ${res.status}: ${parsedJson.error}`;
+              } else if (parsedJson?.message) {
+                detail = `HTTP ${res.status}: ${parsedJson.message}`;
+              } else if (rawBodyText) {
+                detail = `HTTP ${res.status}: ${rawBodyText.slice(0, 140)}`;
               }
 
               const isRetryableStatus = res.status === 429 || res.status === 408 || res.status >= 500;
@@ -1441,15 +1520,45 @@
                 delay = Math.min(delay * 2, 6000);
                 continue;
               }
+
               const err = new Error(detail);
               err.status = res.status;
               err.nonRetryable = !isRetryableStatus;
               throw err;
             }
 
-            return await res.json();
+            if (!parsedJson || typeof parsedJson !== 'object') {
+              const err = new Error('Server AI mengembalikan respon tidak valid (bukan JSON).');
+              err.nonRetryable = true;
+              throw err;
+            }
+
+            // Beberapa proxy mengembalikan HTTP 200 namun berisi objek { error: ... }
+            if (parsedJson.error) {
+              const apiErrMsg = typeof parsedJson.error === 'string'
+                ? parsedJson.error
+                : (parsedJson.error.message || JSON.stringify(parsedJson.error));
+              const err = new Error(apiErrMsg);
+              err.nonRetryable = true;
+              throw err;
+            }
+
+            return parsedJson;
           } catch (err) {
+            clearTimeout(timeoutId);
+
+            if (err && err.name === 'AbortError') {
+              const timeoutErr = new Error('Koneksi ke AI Server melebihi batas waktu (timeout). Coba lagi.');
+              if (attempt < maxRetries) {
+                await new Promise((r) => setTimeout(r, delay));
+                delay = Math.min(delay * 2, 6000);
+                continue;
+              }
+              throw timeoutErr;
+            }
+
             if (err && err.nonRetryable) throw err;
+
             if (attempt < maxRetries) {
               await new Promise((r) => setTimeout(r, delay));
               delay = Math.min(delay * 2, 6000);
@@ -1460,59 +1569,179 @@
         }
       }
 
-      /** Mengirim payload ke Cloudflare Pages Function (/api/gemini) atau langsung ke Google API jika user mengisi key pribadi */
+      /** Mengirim payload ke Cloudflare Pages Function (/api/gemini) atau langsung ke Google API */
       async function sendAiPayload(payload, overrideKey = null) {
         const keyToUse = overrideKey !== null ? overrideKey.trim() : (state.customApiKey || '').trim();
 
         // JALUR 1: Tidak ada custom API Key -> Gunakan Cloudflare Pages Function Proxy (/api/gemini)
         if (!keyToUse) {
           if (window.location.protocol === 'file:') {
-            throw new Error('Mode lokal file:// tidak memiliki /api/gemini. Isi API Key di menu Server AI.');
+            throw new Error('Mode lokal file:// tidak memiliki /api/gemini. Isi API Key pribadi di menu Server AI.');
           }
           try {
             const proxyRes = await fetchWithRetry(CLOUDFLARE_PROXY_URL, { payload }, 2);
             const geminiData = proxyRes?.data || proxyRes;
+            if (geminiData?.error) {
+              throw new Error(geminiData.error.message || String(geminiData.error));
+            }
             return {
               data: geminiData,
               endpointLabel: proxyRes?.endpointLabel || 'Cloudflare Pages Proxy (/api/gemini)'
             };
           } catch (err) {
+            // Jika proxy menolak format { payload } dengan HTTP 400, coba kirim payload langsung tanpa pembungkus
+            if (err?.status === 400) {
+              try {
+                const directProxyRes = await fetchWithRetry(CLOUDFLARE_PROXY_URL, payload, 1);
+                const geminiData = directProxyRes?.data || directProxyRes;
+                if (geminiData?.error) {
+                  throw new Error(geminiData.error.message || String(geminiData.error));
+                }
+                return {
+                  data: geminiData,
+                  endpointLabel: directProxyRes?.endpointLabel || 'Cloudflare Pages Proxy (/api/gemini)'
+                };
+              } catch (secondErr) {
+                throw secondErr;
+              }
+            }
             if (err?.status === 404 || err?.status === 405) {
-              throw new Error('Proxy /api/gemini belum dipasang di Cloudflare, atau isi API Key di menu Server AI.');
+              throw new Error('Proxy /api/gemini belum dipasang di Cloudflare, atau isi API Key pribadi di menu Server AI.');
             }
             throw err;
           }
         }
 
         // JALUR 2: User mengisi API Key pribadi -> Panggil langsung Google AI Studio / Vertex Express
-        const { effectiveKey, candidates } = buildAiCandidateEndpoints(keyToUse);
+        const preferredModel = state.aiModel || 'auto';
+        const { effectiveKey, candidates } = buildAiCandidateEndpoints(keyToUse, preferredModel);
         let lastErrMsg = 'Gagal terhubung ke AI Server.';
 
         for (const candidate of candidates) {
           try {
-            const data = await fetchWithRetry(candidate.url, payload, 2);
-            activeAiEndpointCache = { key: effectiveKey, endpoint: candidate };
+            const data = await fetchWithRetry(candidate.url, payload, 1);
+            activeAiEndpointCache = { key: effectiveKey, preferredModel, endpoint: candidate };
             return { data, endpointLabel: candidate.label };
           } catch (err) {
             lastErrMsg = err?.message || 'Koneksi gagal';
             console.warn(`[MetaZall AI] ${candidate.label} gagal:`, lastErrMsg);
+            // Jika API Key memang tidak valid (401/403), hentikan percobaan kandidat lain
+            if (err?.status === 401 || err?.status === 403) {
+              activeAiEndpointCache = null;
+              break;
+            }
           }
         }
 
+        activeAiEndpointCache = null;
         throw new Error(lastErrMsg);
+      }
+
+      /**
+       * Mengekstrak teks jawaban final dari respon Gemini secara aman.
+       * Mengabaikan blok "thought: true" yang muncul di model Gemini 2.5 / Gemini 3 Flash
+       * agar JSON.parse tidak gagal tepat setelah AI selesai memproses gambar.
+       */
+      function extractTextFromGeminiResponse(data) {
+        if (!data || typeof data !== 'object') {
+          throw new Error('Struktur respon AI Server kosong.');
+        }
+
+        // Cek jika permintaan diblokir oleh filter keamanan
+        if (data.promptFeedback?.blockReason) {
+          throw new Error(`Permintaan ditolak oleh filter keamanan AI (${data.promptFeedback.blockReason}).`);
+        }
+
+        const candidate = Array.isArray(data.candidates) ? data.candidates[0] : null;
+        if (!candidate) {
+          // Dukungan tambahan jika proxy custom mengembalikan { text: "..." } langsung
+          if (typeof data.text === 'string' && data.text.trim()) {
+            return data.text.trim();
+          }
+          throw new Error('AI Server tidak mengembalikan kandidat jawaban.');
+        }
+
+        const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+        if (parts.length === 0) {
+          const reason = candidate.finishReason || 'EMPTY_PARTS';
+          throw new Error(`Respon AI Server kosong (finishReason: ${reason}).`);
+        }
+
+        // Prioritaskan part non-thought (jawaban final), karena model thinking meletakkan penalaran di parts[0]
+        const finalParts = parts
+          .filter((p) => p && !p.thought && typeof p.text === 'string' && p.text.trim().length > 0)
+          .map((p) => p.text);
+
+        if (finalParts.length > 0) {
+          return finalParts.join('\n').trim();
+        }
+
+        // Fallback jika semua part tidak punya properti thought atau tercampur
+        const anyTextParts = parts
+          .filter((p) => p && typeof p.text === 'string' && p.text.trim().length > 0)
+          .map((p) => p.text);
+
+        if (anyTextParts.length > 0) {
+          return anyTextParts.join('\n').trim();
+        }
+
+        throw new Error(`Respon AI Server tidak memuat teks (finishReason: ${candidate.finishReason || 'UNKNOWN'}).`);
+      }
+
+      /** Mem-parsing JSON metadata secara tangguh (tahan code fence, teks pengantar, maupun koma berlebih) */
+      function parseMetadataJsonSafely(rawText) {
+        if (!rawText || typeof rawText !== 'string') {
+          throw new Error('Teks hasil AI kosong.');
+        }
+
+        const trimmed = rawText
+          .replace(/^\uFEFF/, '')
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/i, '')
+          .trim();
+
+        // 1. Percobaan langsung
+        try {
+          const direct = JSON.parse(trimmed);
+          if (direct && typeof direct === 'object') return direct;
+        } catch (_) {
+          // Lanjut ke pembersihan blok JSON
+        }
+
+        // 2. Ekstrak objek JSON di antara '{' pertama dan '}' terakhir
+        const firstBrace = trimmed.indexOf('{');
+        const lastBrace = trimmed.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          const slice = trimmed.slice(firstBrace, lastBrace + 1);
+          try {
+            const parsedSlice = JSON.parse(slice);
+            if (parsedSlice && typeof parsedSlice === 'object') return parsedSlice;
+          } catch (_) {
+            // 3. Hapus trailing comma sebelum '}' atau ']'
+            const fixedTrailing = slice.replace(/,\s*([}\]])/g, '$1');
+            try {
+              const parsedFixed = JSON.parse(fixedTrailing);
+              if (parsedFixed && typeof parsedFixed === 'object') return parsedFixed;
+            } catch (_) {
+              // Lanjut ke pesan error informatif
+            }
+          }
+        }
+
+        throw new Error('Format JSON dari AI Server tidak valid atau terpotong saat selesai generate.');
       }
 
       async function callGeminiVisionApi(item, base64Data, targetKwCount) {
         const systemPrompt = `You are a world-class microstock keywording and metadata specialist for Adobe Stock, Shutterstock, and Freepik.
-Visually analyze the provided image or video frame with high precision:
-1. Title: Create an authentic, commercially attractive English title describing what is ACTUALLY seen in the image (subject, action, setting, lighting, mood). Length: 60-180 characters. NEVER exceed 200 characters. NEVER include prohibited trademark names (e.g., Nike, Disney, Marvel, Sony, iPhone, etc.) or words like "photoshop", "watermark", "logo", "brand".
-2. Keywords: Produce an array of EXACTLY ${targetKwCount} unique relevant English keywords in order of buyer intent (primary subject first, then secondary objects, actions, setting, atmosphere, commercial concept). No trademarks, no duplicates.
-3. Category: Return ONLY the numeric string ID from '1' to '21' matching Adobe Stock:
-'1' Animals, '2' Buildings and Architecture, '3' Business, '4' Drinks, '5' The Environment, '6' States of Mind, '7' Food, '8' Graphic Resources, '9' Hobbies and Leisure, '10' Industry, '11' Landscapes, '12' Lifestyle, '13' People, '14' Plants and Flowers, '15' Culture and Religion, '16' Science, '17' Social Issues, '18' Sports, '19' Technology, '20' Transport, '21' Travel.
-4. ShutterstockCategory: Matching official Shutterstock category name (e.g., 'People', 'Nature', 'Business/Finance').`;
+Visually analyze the provided image or video frame with high precision and return ONLY a valid JSON object:
+1. "title": Authentic, commercially attractive English title describing what is ACTUALLY seen in the image (subject, action, setting, lighting, mood). Length: 60-180 characters. NEVER exceed 200 characters. NEVER include trademark names (e.g., Nike, Disney, Marvel, Sony, iPhone, etc.) or words like "photoshop", "watermark", "logo", "brand".
+2. "keywords": Array of EXACTLY ${targetKwCount} unique relevant English keywords ordered by buyer intent (primary subject first, then secondary objects, actions, setting, atmosphere, commercial concept). No trademarks, no duplicates.
+3. "category": ONLY the numeric string ID from "1" to "21" matching Adobe Stock:
+"1" Animals, "2" Buildings and Architecture, "3" Business, "4" Drinks, "5" The Environment, "6" States of Mind, "7" Food, "8" Graphic Resources, "9" Hobbies and Leisure, "10" Industry, "11" Landscapes, "12" Lifestyle, "13" People, "14" Plants and Flowers, "15" Culture and Religion, "16" Science, "17" Social Issues, "18" Sports, "19" Technology, "20" Transport, "21" Travel.
+4. "shutterstockCategory": Matching official Shutterstock category name (e.g., "People", "Nature", "Business/Finance").`;
 
-        const userPrompt = `Filename: "${item.filename}". Optional user topic hint: "${state.autoContext}". Focus Niche hint: "${state.autoNiche}".
-Please analyze the visual content of this image/frame and provide optimal microstock metadata in valid JSON.`;
+        const userPrompt = `Filename: "${item.filename}". Optional user topic hint: "${state.autoContext || 'none'}". Focus Niche hint: "${state.autoNiche}".
+Analyze the visual content of this image/frame and output strictly valid JSON with keys: title, keywords, category, shutterstockCategory.`;
 
         const payload = {
           contents: [
@@ -1533,6 +1762,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
             parts: [{ text: systemPrompt }]
           },
           generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 2048,
             responseMimeType: 'application/json',
             responseSchema: {
               type: 'OBJECT',
@@ -1551,41 +1782,48 @@ Please analyze the visual content of this image/frame and provide optimal micros
         };
 
         try {
-          const { data } = await sendAiPayload(payload);
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawText) {
-            throw new Error('Respon AI Server kosong');
+          const { data, endpointLabel } = await sendAiPayload(payload);
+          const rawText = extractTextFromGeminiResponse(data);
+          const parsed = parseMetadataJsonSafely(rawText);
+
+          // Validasi struktur hasil AI agar tidak kosong
+          if (!parsed || (!parsed.title && !parsed.keywords)) {
+            throw new Error('Hasil JSON dari AI tidak memuat judul maupun kata kunci.');
           }
 
-          const cleanedJson = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-          const parsed = JSON.parse(cleanedJson);
           lastAiErrorMessage = '';
-          return parsed;
+          showAiErrorBanner('');
+          return { ...parsed, _endpointLabel: endpointLabel };
         } catch (err) {
           lastAiErrorMessage = err?.message || 'Koneksi AI gagal';
+          showAiErrorBanner(lastAiErrorMessage);
           throw err;
         }
       }
 
       async function testAiConnection() {
         const keyInput = el.inputCustomApiKey.value.trim();
+        const prevModel = state.aiModel;
+        state.aiModel = el.selectAiModel.value || 'auto';
 
         el.btnTestAiConnection.disabled = true;
         el.btnTestAiConnection.textContent = 'Menguji...';
         el.aiStatusBox.className = 'p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs leading-relaxed mb-4';
         el.aiStatusBox.innerHTML = `<p class="font-bold text-sky-900">Sedang menguji koneksi AI Server...</p><p class="mt-0.5 text-sky-700">${keyInput ? 'Menguji API Key pribadi ke server Google...' : 'Menguji Cloudflare Pages Proxy (/api/gemini)...'}</p>`;
 
+        // Gunakan maxOutputTokens 256 agar model thinking (Gemini 2.5 / 3 Flash) tidak kehabisan token
         const testPayload = {
-          contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
-          generationConfig: { maxOutputTokens: 16 }
+          contents: [{ role: 'user', parts: [{ text: 'Reply with ONLY the word OK.' }] }],
+          generationConfig: { maxOutputTokens: 256, temperature: 0 }
         };
 
         try {
           const { data, endpointLabel } = await sendAiPayload(testPayload, keyInput);
-          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const replyText = extractTextFromGeminiResponse(data);
           if (replyText) {
             el.aiStatusBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs leading-relaxed mb-4';
             el.aiStatusBox.innerHTML = `<p class="font-bold text-emerald-900">Koneksi Berhasil!</p><p class="mt-0.5 text-emerald-700">Terhubung melalui <strong>${escapeHtml(endpointLabel)}</strong>. AI Vision siap menganalisis gambar &amp; video Anda.</p>`;
+            showAiErrorBanner('');
             showToast(`Koneksi AI aktif (${endpointLabel}).`, 'success');
           } else {
             throw new Error('Server tidak mengembalikan teks respon.');
@@ -1596,6 +1834,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
           el.aiStatusBox.innerHTML = `<p class="font-bold text-rose-900">Koneksi Gagal</p><p class="mt-0.5 text-rose-700 break-words">Detail: <strong>${escapeHtml(errMsg)}</strong></p>`;
           showToast('Tes koneksi AI gagal. Lihat detail di pengaturan.', 'error');
         } finally {
+          state.aiModel = prevModel;
           el.btnTestAiConnection.disabled = false;
           el.btnTestAiConnection.textContent = 'Tes Koneksi';
         }
@@ -1715,18 +1954,24 @@ Please analyze the visual content of this image/frame and provide optimal micros
         const targetCount = Math.min(MAX_IDEAL_KEYWORDS, Math.max(MIN_IDEAL_KEYWORDS, Number(state.autoKeywordCount) || 30));
         const localFallbackPreview = buildGeneratedMetadata(item, visual);
         let usedFallback = false;
+        let missingMediaPreview = false;
 
         if (state.engine === 'server') {
           try {
             const base64 = await extractCompressedBase64(item);
             if (batchEpoch !== expectedEpoch) return { aborted: true };
 
-            if (base64) {
+            if (!base64) {
+              // File dipulihkan dari localStorage tanpa file fisik di memori browser
+              missingMediaPreview = true;
+              usedFallback = true;
+              lastAiErrorMessage = 'File dipulihkan dari penyimpanan lokal tanpa gambar fisik. Unggah ulang file yang sama agar AI Vision dapat melihat visualnya.';
+            } else {
               const aiResult = await callGeminiVisionApi(item, base64, targetCount);
               if (batchEpoch !== expectedEpoch) return { aborted: true };
 
-              if (aiResult && aiResult.title) {
-                let cleanTitle = stripForbiddenFromText(aiResult.title, false);
+              if (aiResult && (aiResult.title || aiResult.keywords)) {
+                let cleanTitle = stripForbiddenFromText(aiResult.title || '', false);
                 if (cleanTitle.length > MAX_TITLE_CHARS) {
                   cleanTitle = cleanTitle.slice(0, MAX_TITLE_CHARS - 1).trim();
                 }
@@ -1747,6 +1992,19 @@ Please analyze the visual content of this image/frame and provide optimal micros
                   }
                 }
 
+                // Jika AI mengembalikan kata kunci kurang dari batas minimum ideal, lengkapi dengan kata relevan lokal
+                if (cleanKeywords.length < MIN_IDEAL_KEYWORDS) {
+                  const fallbackList = parseKeywords(localFallbackPreview.keywords);
+                  for (const fbKw of fallbackList) {
+                    const lower = fbKw.toLowerCase();
+                    if (!seenKw.has(lower) && detectForbiddenWords(lower).length === 0) {
+                      seenKw.add(lower);
+                      cleanKeywords.push(lower);
+                      if (cleanKeywords.length >= targetCount) break;
+                    }
+                  }
+                }
+
                 const validCat = normalizeAdobeCategory(aiResult.category, localFallbackPreview.category);
 
                 if (!state.items.some((it) => it.id === item.id)) return { aborted: true };
@@ -1758,9 +2016,10 @@ Please analyze the visual content of this image/frame and provide optimal micros
                 item.visualBadges = ['AI Server Vision', ...(visual.badges || [])];
                 return { engineUsed: 'server', usedFallback: false };
               }
+              usedFallback = true;
             }
-            usedFallback = true;
           } catch (err) {
+            console.error(`[MetaZall AI Server] Error pada ${item.filename}:`, err);
             usedFallback = true;
           }
         }
@@ -1773,7 +2032,9 @@ Please analyze the visual content of this image/frame and provide optimal micros
         item.keywords = localFallbackPreview.keywords;
         item.category = localFallbackPreview.category;
         item.shutterstockCategory = localFallbackPreview.shutterstockCategory;
-        item.visualBadges = usedFallback
+        item.visualBadges = missingMediaPreview
+          ? ['Perlu Re-upload', ...(localFallbackPreview.visualBadges || [])]
+          : usedFallback
           ? ['Fallback Lokal', ...(localFallbackPreview.visualBadges || [])]
           : ['Lokal Offline', ...(localFallbackPreview.visualBadges || [])];
 
@@ -1856,16 +2117,16 @@ Please analyze the visual content of this image/frame and provide optimal micros
             }
 
             if (batchEpoch === currentEpoch && state.engine === 'server' && generationQueue.length > 0) {
-              await new Promise((resolve) => setTimeout(resolve, 650));
+              await new Promise((resolve) => setTimeout(resolve, 750));
             }
           }
 
           if (batchEpoch === currentEpoch && processedCount > 0) {
             saveToStorage(true);
-            const shortReason = lastAiErrorMessage ? ` (${lastAiErrorMessage.slice(0, 90)})` : '';
+            const shortReason = lastAiErrorMessage ? ` (${lastAiErrorMessage.slice(0, 110)})` : '';
 
             if (fallbackCount > 0 && serverSuccessCount === 0) {
-              showToast(`AI Server gagal${shortReason} — ${fallbackCount} file beralih ke Mesin Lokal.`, 'warning');
+              showToast(`AI Server terkendala${shortReason} — ${fallbackCount} file beralih ke Mesin Lokal.`, 'warning');
             } else if (fallbackCount > 0 && serverSuccessCount > 0) {
               showToast(`Selesai: ${serverSuccessCount} file via AI Server, ${fallbackCount} file beralih ke Lokal.`, 'warning');
             } else if (serverSuccessCount > 0) {
@@ -1905,6 +2166,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
               agency: state.agency,
               engine: state.engine,
               customApiKey: state.customApiKey,
+              aiModel: state.aiModel,
               autoGenOnUpload: state.autoGenOnUpload,
               autoContext: state.autoContext,
               autoNiche: state.autoNiche,
@@ -1951,6 +2213,9 @@ Please analyze the visual content of this image/frame and provide optimal micros
             if (['adobe', 'shutterstock', 'freepik'].includes(parsed.agency)) state.agency = parsed.agency;
             if (['server', 'local'].includes(parsed.engine)) state.engine = parsed.engine;
             state.customApiKey = parsed.customApiKey || '';
+            if (['auto', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3-flash-preview'].includes(parsed.aiModel)) {
+              state.aiModel = parsed.aiModel;
+            }
             if (typeof parsed.autoGenOnUpload === 'boolean') state.autoGenOnUpload = parsed.autoGenOnUpload;
             state.autoContext = parsed.autoContext || '';
             state.autoNiche = parsed.autoNiche || 'auto';
@@ -2094,18 +2359,19 @@ Please analyze the visual content of this image/frame and provide optimal micros
       function syncEngineUI() {
         const isServer = state.engine === 'server';
         const usingCustom = Boolean((state.customApiKey || '').trim());
+        const modelText = state.aiModel === 'auto' ? 'Auto (Gemini 2.5 / 3 Flash)' : state.aiModel;
 
         if (isServer) {
           el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer';
           el.btnEngineLocal.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
           el.engineBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm';
-          el.engineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>AI Vision Server (Gemini 3 Flash)';
+          el.engineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>AI Vision Server (Gemini Flash)';
           el.engineNoticeBar.innerHTML = `
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
               <span><strong>Mode AI Vision Server Aktif:</strong> ${usingCustom ? 'Terhubung via API Key pribadi (tersimpan lokal di browser).' : 'Terhubung otomatis via Cloudflare Pages Proxy (<code>/api/gemini</code>).'}</span>
             </div>
-            <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>`;
+            <span class="text-[11px] font-semibold text-sky-600">Model: ${escapeHtml(modelText)}</span>`;
         } else {
           el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
           el.btnEngineLocal.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer';
@@ -2335,7 +2601,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
           Array.isArray(item.visualBadges) && item.visualBadges.length > 0
             ? `<div class="flex flex-wrap gap-1 mt-1.5">${item.visualBadges
                 .map((b) => {
-                  const isFallback = b === 'Fallback Lokal';
+                  const isFallback = b === 'Fallback Lokal' || b === 'Perlu Re-upload';
                   const badgeTone = isFallback
                     ? 'bg-amber-100 text-amber-800'
                     : b === 'AI Server Vision'
@@ -2599,6 +2865,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
         currentSearch = '';
         currentFilter = 'all';
         syncFilterUI();
+        showAiErrorBanner('');
 
         saveToStorage(true);
         el.autosaveText.textContent = 'Batch direset';
@@ -2616,6 +2883,13 @@ Please analyze the visual content of this image/frame and provide optimal micros
       function closeModal(modalEl) {
         modalEl.classList.add('hidden');
         modalEl.classList.remove('flex');
+      }
+
+      function openAiSettingsModal() {
+        el.inputCustomApiKey.value = state.customApiKey || '';
+        el.selectAiModel.value = state.aiModel || 'auto';
+        syncAiSettingsBox();
+        openModal(el.aiSettingsModal);
       }
 
       /* =========================================================================
@@ -2675,17 +2949,18 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
         el.btnEngineLocal.addEventListener('click', () => {
           state.engine = 'local';
+          showAiErrorBanner('');
           syncEngineUI();
           saveToStorage(true);
           showToast('Beralih ke Mesin Lokal Offline.', 'info');
         });
 
+        // Banner Error AI
+        el.btnOpenSettingsFromBanner.addEventListener('click', openAiSettingsModal);
+        el.btnDismissAiError.addEventListener('click', () => showAiErrorBanner(''));
+
         // Modal Pengaturan AI Server
-        el.btnAiSettings.addEventListener('click', () => {
-          el.inputCustomApiKey.value = state.customApiKey || '';
-          syncAiSettingsBox();
-          openModal(el.aiSettingsModal);
-        });
+        el.btnAiSettings.addEventListener('click', openAiSettingsModal);
         el.btnCloseAiSettings.addEventListener('click', () => closeModal(el.aiSettingsModal));
         el.btnTestAiConnection.addEventListener('click', testAiConnection);
         el.btnClearApiKey.addEventListener('click', () => {
@@ -2699,14 +2974,16 @@ Please analyze the visual content of this image/frame and provide optimal micros
         });
         el.btnSaveAiSettings.addEventListener('click', () => {
           state.customApiKey = el.inputCustomApiKey.value.trim();
+          state.aiModel = el.selectAiModel.value || 'auto';
           activeAiEndpointCache = null;
+          showAiErrorBanner('');
           syncAiSettingsBox();
           syncEngineUI();
           saveToStorage(true);
           closeModal(el.aiSettingsModal);
           showToast(
             state.customApiKey
-              ? 'API Key pribadi disimpan lokal di browser Anda.'
+              ? 'API Key pribadi & model AI disimpan lokal di browser Anda.'
               : 'Pengaturan disimpan (menggunakan Cloudflare Pages Proxy /api/gemini).',
             'success'
           );
@@ -2932,6 +3209,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.autoNicheSelect.value = state.autoNiche;
         el.autoKeywordCount.value = state.autoKeywordCount;
         el.autoKeywordCountLabel.textContent = state.autoKeywordCount;
+        el.selectAiModel.value = state.aiModel || 'auto';
 
         el.forbiddenWordsTagList.innerHTML = FORBIDDEN_WORDS.map(
           (w) => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(w)}</span>`
