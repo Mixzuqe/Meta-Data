@@ -124,7 +124,7 @@
             Tarik &amp; lepaskan file ke sini, atau <span class="text-sky-600 underline decoration-sky-400">klik untuk memilih file</span>
           </p>
           <p class="text-xs text-slate-500 mt-1">
-            JPG, JPEG, PNG, MP4 • Terhubung ke AI Vision Server (Akurasi Tinggi &amp; Pengenalan Objek Nyata)
+            JPG, JPEG, PNG, MP4 • Mendukung Cloudflare Pages Proxy (/api/gemini) &amp; API Key Pribadi
           </p>
         </div>
 
@@ -310,7 +310,7 @@
         <div id="engineNoticeBar" class="mt-4 px-3.5 py-2.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-sky-800 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
-            <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file gambar/frame video dianalisis oleh server Gemini 3 Flash. Judul &amp; kata kunci dihasilkan akurat berdasarkan isi foto nyata.</span>
+            <span><strong>Mode AI Vision Server Aktif:</strong> Menggunakan Cloudflare Pages Proxy (<code>/api/gemini</code>) atau API Key pribadi di pengaturan Server AI.</span>
           </div>
           <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>
         </div>
@@ -485,7 +485,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-900">Koneksi AI Server (Gemini Vision)</h3>
-            <p class="text-xs text-slate-500">Menganalisis objek gambar langsung melalui server cloud Google.</p>
+            <p class="text-xs text-slate-500">Aman untuk GitHub — tanpa API Key tertanam di kode.</p>
           </div>
         </div>
         <button id="btnCloseAiSettings" type="button" aria-label="Tutup pengaturan AI" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition cursor-pointer">
@@ -495,34 +495,39 @@
         </button>
       </div>
 
-      <!-- Kotak Status Berwarna Hijau -->
-      <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs leading-relaxed mb-4">
-        <p class="font-bold text-emerald-900">Status: Siap Digunakan</p>
-        <p class="mt-0.5 text-emerald-700">Di lingkungan ini, koneksi server AI sudah otomatis terhubung ke model <strong>gemini-3-flash-preview</strong>. Jika dibuka di hosting mandiri, Anda dapat memasukkan API Key pribadi di bawah.</p>
+      <!-- Kotak Status Koneksi AI -->
+      <div id="aiStatusBox" class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs leading-relaxed mb-4">
+        <p class="font-bold text-sky-900">Mode Otomatis: Cloudflare Pages Proxy (/api/gemini)</p>
+        <p class="mt-0.5 text-sky-700">Jika kolom API Key di bawah dikosongkan, aplikasi akan otomatis menggunakan server proxy <strong>/api/gemini</strong> (Cloudflare Pages Function). Atau masukkan API Key pribadi Anda untuk koneksi langsung dari browser ini.</p>
       </div>
 
       <div class="space-y-4 text-xs text-slate-600">
         <div>
           <label for="inputCustomApiKey" class="block font-bold text-slate-700 mb-1.5">
-            Google Gemini API Key <span class="font-normal text-slate-500">(Opsional — biarkan kosong untuk memakai koneksi bawaan)</span>
+            Google Gemini API Key Pribadi <span class="font-normal text-slate-500">(Opsional — tersimpan lokal di browser Anda saja)</span>
           </label>
           <input
             id="inputCustomApiKey"
             type="password"
             autocomplete="off"
-            placeholder="Masukkan API Key (AIzaSy...)"
+            placeholder="Kosongkan untuk pakai Cloudflare Proxy (/api/gemini), atau isi API Key..."
             class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition"
           />
         </div>
       </div>
 
-      <div class="mt-6 flex justify-end gap-2.5">
-        <button id="btnClearApiKey" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
-          Kosongkan Key
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-2.5">
+        <button id="btnTestAiConnection" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer disabled:opacity-60">
+          Tes Koneksi
         </button>
-        <button id="btnSaveAiSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition cursor-pointer">
-          Simpan Pengaturan
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnClearApiKey" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+            Pakai Proxy Server
+          </button>
+          <button id="btnSaveAiSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition cursor-pointer">
+            Simpan Pengaturan
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -539,6 +544,7 @@
        * 1. KONSTANTA, KATEGORI & KAMUS MESIN GENERATE OTOMATIS
        * ========================================================================= */
       const STORAGE_KEY = 'metazall_v2_auto_state';
+      const CLOUDFLARE_PROXY_URL = '/api/gemini';
       const MAX_FILES = 50;
       const MAX_TITLE_CHARS = 200;
       const MIN_IDEAL_KEYWORDS = 15;
@@ -572,7 +578,7 @@
 
       const VALID_ADOBE_CATEGORY_IDS = new Set(ADOBE_CATEGORIES.map((c) => c.id));
 
-      // Daftar kata berisiko merek dagang / hak cipta (diperbaiki agar tidak memblokir kata umum seperti buah "apple" atau hutan "amazon")
+      // Daftar kata berisiko merek dagang / hak cipta
       const FORBIDDEN_WORDS = [
         'Nike', 'Adidas', 'Puma', 'Reebok', 'Under Armour', 'New Balance',
         'Apple Logo', 'Apple Watch', 'iPhone', 'iPad', 'MacBook', 'AirPods', 'iOS', 'Samsung', 'Galaxy',
@@ -594,14 +600,12 @@
         return { word, regex: new RegExp(`\\b${escaped}\\b`, 'i') };
       });
 
-      // Kata teknis kamera / awalan file sampah yang diabaikan saat membaca nama file
       const NOISE_TOKENS = new Set([
         'img', 'dsc', 'dcim', 'pxl', 'vid', 'mov', 'mp4', 'jpg', 'jpeg', 'png', 'raw', 'cr2', 'nef',
         'dji', 'gopro', 'wa', 'whatsapp', 'screenshot', 'screen', 'capture', 'photo', 'pic', 'image',
         'video', 'clip', 'file', 'untitled', 'final', 'edit', 'edited', 'copy', 'new', 'v1', 'v2', 'hd', '4k'
       ]);
 
-      // Kamus otomatis Bahasa Indonesia -> Bahasa Inggris untuk nama file & konteks lokal
       const ID_TO_EN = {
         alam: 'nature', pemandangan: 'landscape', gunung: 'mountain', bukit: 'hill', lembah: 'valley',
         hutan: 'forest', tropis: 'tropical', pohon: 'tree', daun: 'leaf', bunga: 'flower', tanaman: 'plant',
@@ -631,7 +635,6 @@
         merah: 'red', biru: 'blue', hijau: 'green', kuning: 'yellow', putih: 'white', hitam: 'black', emas: 'golden', oranye: 'orange', ungu: 'purple', coklat: 'brown'
       };
 
-      /** Mengurai bentuk jamak/imbuhan kata bahasa Inggris agar pencocokan cerdas & fleksibel */
       function stemWord(word) {
         if (!word || word.length < 3) return word || '';
         const w = word.toLowerCase().trim();
@@ -659,7 +662,6 @@
         return false;
       }
 
-      // Basis pengetahuan klaster niche microstock (sudah dibersihkan dari duplikat & konflik trigger)
       const NICHE_PROFILES = {
         celebration: {
           adobeCategory: '13',
@@ -752,7 +754,7 @@
        * ========================================================================= */
       let state = {
         agency: 'adobe',
-        engine: 'server', // 'server' (Gemini 3 Flash Vision) atau 'local' (offline)
+        engine: 'server',
         customApiKey: '',
         autoGenOnUpload: true,
         autoContext: '',
@@ -769,11 +771,12 @@
       let currentSearch = '';
       let saveTimeout = null;
 
-      // Sistem Antrean Tunggal agar tidak terjadi race condition atau crash saat item dihapus/reset
       let generationQueue = [];
       let isQueueRunning = false;
-      let batchEpoch = 0; // Bertambah setiap reset agar respons asinkron usang langsung dibuang
+      let batchEpoch = 0;
       let defaultGenerateAllHtml = '';
+      let activeAiEndpointCache = null;
+      let lastAiErrorMessage = '';
 
       /* =========================================================================
        * 3. REFERENSI ELEMEN DOM
@@ -796,18 +799,18 @@
         btnEngineLocal: document.getElementById('btnEngineLocal'),
         btnAiSettings: document.getElementById('btnAiSettings'),
         aiSettingsModal: document.getElementById('aiSettingsModal'),
+        aiStatusBox: document.getElementById('aiStatusBox'),
         btnCloseAiSettings: document.getElementById('btnCloseAiSettings'),
+        btnTestAiConnection: document.getElementById('btnTestAiConnection'),
         btnClearApiKey: document.getElementById('btnClearApiKey'),
         btnSaveAiSettings: document.getElementById('btnSaveAiSettings'),
         inputCustomApiKey: document.getElementById('inputCustomApiKey'),
-        // Auto-Generate Controls
         autoGenOnUpload: document.getElementById('autoGenOnUpload'),
         autoContextInput: document.getElementById('autoContextInput'),
         autoNicheSelect: document.getElementById('autoNicheSelect'),
         autoKeywordCount: document.getElementById('autoKeywordCount'),
         autoKeywordCountLabel: document.getElementById('autoKeywordCountLabel'),
         btnGenerateAll: document.getElementById('btnGenerateAll'),
-        // Export & Actions
         btnExportCsv: document.getElementById('btnExportCsv'),
         btnPreviewCsv: document.getElementById('btnPreviewCsv'),
         btnResetBatch: document.getElementById('btnResetBatch'),
@@ -815,7 +818,6 @@
         searchInput: document.getElementById('searchInput'),
         filterButtons: document.querySelectorAll('.filter-btn'),
         agencyRadios: document.querySelectorAll('input[name="agencyFormat"]'),
-        // Modals
         resetModal: document.getElementById('resetModal'),
         btnCancelReset: document.getElementById('btnCancelReset'),
         btnConfirmReset: document.getElementById('btnConfirmReset'),
@@ -861,7 +863,6 @@
         return found ? found.shutterstock : 'Miscellaneous';
       }
 
-      /** Memastikan ID kategori Adobe Stock selalu valid ('1'–'21'), termasuk jika AI mengembalikan '13 - People' */
       function normalizeAdobeCategory(rawCategory, fallback = '8') {
         if (rawCategory === null || rawCategory === undefined) return fallback;
         const str = String(rawCategory).trim();
@@ -913,7 +914,6 @@
         return detected;
       }
 
-      /** Membersihkan kata terlarang tanpa meninggalkan koma/tanda baca menggantung */
       function stripForbiddenFromText(text, isKeywordList = false) {
         if (!text) return '';
         if (isKeywordList) {
@@ -1246,10 +1246,9 @@
       }
 
       /* =========================================================================
-       * 5B. MESIN AI VISION SERVER (GEMINI 3 FLASH VISION)
+       * 5B. MESIN AI VISION SERVER (CLOUDFLARE PROXY /API/GEMINI & API KEY PRIBADI)
        * ========================================================================= */
 
-      /** Ekstraksi thumbnail base64 terkompresi (dengan perbaikan untuk video pendek agar tidak timeout) */
       function extractCompressedBase64(item) {
         if (base64ThumbnailCache.has(item.id)) {
           return Promise.resolve(base64ThumbnailCache.get(item.id));
@@ -1259,21 +1258,21 @@
         if (!url) return Promise.resolve(null);
 
         return new Promise((resolve) => {
-          let settled = false;
-          const finish = (val) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            resolve(val);
-          };
-
-          const timer = setTimeout(() => finish(null), 4000);
-
           if (item.isVideo) {
             const video = document.createElement('video');
             video.preload = 'auto';
             video.muted = true;
             video.playsInline = true;
+            let settled = false;
+
+            const finish = (val) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              resolve(val);
+            };
+
+            const timer = setTimeout(() => finish(null), 4000);
 
             const captureFrame = () => {
               try {
@@ -1299,10 +1298,9 @@
             };
 
             video.onloadeddata = () => {
-              const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
-              const targetTime = dur > 0 ? Math.min(1.0, dur / 2) : 0;
-              // Jika video sangat pendek atau sudah di targetTime, langsung ambil frame tanpa menunggu onseeked
-              if (targetTime <= 0.05 || Math.abs(video.currentTime - targetTime) < 0.02) {
+              const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+              const targetTime = duration > 0.2 ? Math.min(1.0, duration / 2) : 0;
+              if (Math.abs(video.currentTime - targetTime) < 0.05) {
                 captureFrame();
               } else {
                 video.currentTime = targetTime;
@@ -1315,8 +1313,18 @@
             return;
           }
 
-          // Gambar (.jpg, .jpeg, .png)
           const img = new Image();
+          let settled = false;
+
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(val);
+          };
+
+          const timer = setTimeout(() => finish(null), 4000);
+
           img.onload = () => {
             try {
               const maxDim = 800;
@@ -1345,11 +1353,156 @@
         });
       }
 
-      /** Memanggil API AI Server (Gemini 3 Flash Vision) — tidak mengulang error fatal (400/401/403/404) */
-      async function callGeminiVisionApi(item, base64Data, targetKwCount) {
-        const apiKey = state.customApiKey || '';
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      function buildAiCandidateEndpoints(rawKey) {
+        const effectiveKey = (rawKey || '').trim();
+        const encodedKey = encodeURIComponent(effectiveKey);
+        const candidates = [];
 
+        if (!effectiveKey) {
+          return { effectiveKey: '', candidates: [] };
+        }
+
+        if (effectiveKey.startsWith('AQ.')) {
+          candidates.push(
+            {
+              label: 'Gemini API (gemini-3-flash-preview)',
+              model: 'gemini-3-flash-preview',
+              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodedKey}`
+            },
+            {
+              label: 'Vertex Express (gemini-3-flash-preview)',
+              model: 'gemini-3-flash-preview',
+              url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3-flash-preview:generateContent?key=${encodedKey}`
+            },
+            {
+              label: 'Gemini API (gemini-2.5-flash)',
+              model: 'gemini-2.5-flash',
+              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodedKey}`
+            },
+            {
+              label: 'Vertex Express (gemini-2.5-flash)',
+              model: 'gemini-2.5-flash',
+              url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodedKey}`
+            }
+          );
+        } else {
+          candidates.push(
+            {
+              label: 'Gemini API (gemini-3-flash-preview)',
+              model: 'gemini-3-flash-preview',
+              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodedKey}`
+            },
+            {
+              label: 'Gemini API (gemini-2.5-flash)',
+              model: 'gemini-2.5-flash',
+              url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodedKey}`
+            }
+          );
+        }
+
+        if (activeAiEndpointCache && activeAiEndpointCache.key === effectiveKey) {
+          const idx = candidates.findIndex((c) => c.url === activeAiEndpointCache.endpoint.url);
+          if (idx > 0) {
+            const [hit] = candidates.splice(idx, 1);
+            candidates.unshift(hit);
+          }
+        }
+
+        return { effectiveKey, candidates };
+      }
+
+      async function fetchWithRetry(endpointUrl, payload, maxRetries = 2) {
+        let delay = 1000;
+
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const res = await fetch(endpointUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+              let detail = `HTTP ${res.status}`;
+              try {
+                const errJson = await res.json();
+                if (errJson?.error?.message) {
+                  detail = `HTTP ${res.status}: ${errJson.error.message}`;
+                } else if (typeof errJson?.error === 'string') {
+                  detail = `HTTP ${res.status}: ${errJson.error}`;
+                }
+              } catch (_) {
+                // Abaikan jika body error bukan JSON
+              }
+
+              const isRetryableStatus = res.status === 429 || res.status === 408 || res.status >= 500;
+              if (isRetryableStatus && attempt < maxRetries) {
+                await new Promise((r) => setTimeout(r, delay));
+                delay = Math.min(delay * 2, 6000);
+                continue;
+              }
+              const err = new Error(detail);
+              err.status = res.status;
+              err.nonRetryable = !isRetryableStatus;
+              throw err;
+            }
+
+            return await res.json();
+          } catch (err) {
+            if (err && err.nonRetryable) throw err;
+            if (attempt < maxRetries) {
+              await new Promise((r) => setTimeout(r, delay));
+              delay = Math.min(delay * 2, 6000);
+            } else {
+              throw err;
+            }
+          }
+        }
+      }
+
+      /** Mengirim payload ke Cloudflare Pages Function (/api/gemini) atau langsung ke Google API jika user mengisi key pribadi */
+      async function sendAiPayload(payload, overrideKey = null) {
+        const keyToUse = overrideKey !== null ? overrideKey.trim() : (state.customApiKey || '').trim();
+
+        // JALUR 1: Tidak ada custom API Key -> Gunakan Cloudflare Pages Function Proxy (/api/gemini)
+        if (!keyToUse) {
+          if (window.location.protocol === 'file:') {
+            throw new Error('Mode lokal file:// tidak memiliki /api/gemini. Isi API Key di menu Server AI.');
+          }
+          try {
+            const proxyRes = await fetchWithRetry(CLOUDFLARE_PROXY_URL, { payload }, 2);
+            const geminiData = proxyRes?.data || proxyRes;
+            return {
+              data: geminiData,
+              endpointLabel: proxyRes?.endpointLabel || 'Cloudflare Pages Proxy (/api/gemini)'
+            };
+          } catch (err) {
+            if (err?.status === 404 || err?.status === 405) {
+              throw new Error('Proxy /api/gemini belum dipasang di Cloudflare, atau isi API Key di menu Server AI.');
+            }
+            throw err;
+          }
+        }
+
+        // JALUR 2: User mengisi API Key pribadi -> Panggil langsung Google AI Studio / Vertex Express
+        const { effectiveKey, candidates } = buildAiCandidateEndpoints(keyToUse);
+        let lastErrMsg = 'Gagal terhubung ke AI Server.';
+
+        for (const candidate of candidates) {
+          try {
+            const data = await fetchWithRetry(candidate.url, payload, 2);
+            activeAiEndpointCache = { key: effectiveKey, endpoint: candidate };
+            return { data, endpointLabel: candidate.label };
+          } catch (err) {
+            lastErrMsg = err?.message || 'Koneksi gagal';
+            console.warn(`[MetaZall AI] ${candidate.label} gagal:`, lastErrMsg);
+          }
+        }
+
+        throw new Error(lastErrMsg);
+      }
+
+      async function callGeminiVisionApi(item, base64Data, targetKwCount) {
         const systemPrompt = `You are a world-class microstock keywording and metadata specialist for Adobe Stock, Shutterstock, and Freepik.
 Visually analyze the provided image or video frame with high precision:
 1. Title: Create an authentic, commercially attractive English title describing what is ACTUALLY seen in the image (subject, action, setting, lighting, mood). Length: 60-180 characters. NEVER exceed 200 characters. NEVER include prohibited trademark names (e.g., Nike, Disney, Marvel, Sony, iPhone, etc.) or words like "photoshop", "watermark", "logo", "brand".
@@ -1397,54 +1550,57 @@ Please analyze the visual content of this image/frame and provide optimal micros
           }
         };
 
-        const maxRetries = 4;
-        let delay = 1000;
-
-        for (let attempt = 0; attempt <= maxRetries; attempt++) {
-          try {
-            const res = await fetch(apiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-
-            if (!res.ok) {
-              const isRetryableStatus = res.status === 429 || res.status === 408 || res.status >= 500;
-              if (isRetryableStatus && attempt < maxRetries) {
-                await new Promise((r) => setTimeout(r, delay));
-                delay = Math.min(delay * 2, 8000);
-                continue;
-              }
-              const err = new Error(`HTTP ${res.status}`);
-              err.nonRetryable = !isRetryableStatus;
-              throw err;
-            }
-
-            const data = await res.json();
-            const textJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!textJson) {
-              const emptyErr = new Error('Respon server kosong');
-              emptyErr.nonRetryable = true;
-              throw emptyErr;
-            }
-
-            return JSON.parse(textJson);
-          } catch (err) {
-            // Error fatal (400/401/403/404/JSON tidak valid) langsung berhenti tanpa retry panjang
-            if (err && err.nonRetryable) {
-              throw err;
-            }
-            if (attempt < maxRetries) {
-              await new Promise((r) => setTimeout(r, delay));
-              delay = Math.min(delay * 2, 8000);
-            } else {
-              throw err;
-            }
+        try {
+          const { data } = await sendAiPayload(payload);
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('Respon AI Server kosong');
           }
+
+          const cleanedJson = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+          const parsed = JSON.parse(cleanedJson);
+          lastAiErrorMessage = '';
+          return parsed;
+        } catch (err) {
+          lastAiErrorMessage = err?.message || 'Koneksi AI gagal';
+          throw err;
         }
       }
 
-      /** Menghasilkan metadata lokal berdasarkan analisis nama file + piksel kanvas */
+      async function testAiConnection() {
+        const keyInput = el.inputCustomApiKey.value.trim();
+
+        el.btnTestAiConnection.disabled = true;
+        el.btnTestAiConnection.textContent = 'Menguji...';
+        el.aiStatusBox.className = 'p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs leading-relaxed mb-4';
+        el.aiStatusBox.innerHTML = `<p class="font-bold text-sky-900">Sedang menguji koneksi AI Server...</p><p class="mt-0.5 text-sky-700">${keyInput ? 'Menguji API Key pribadi ke server Google...' : 'Menguji Cloudflare Pages Proxy (/api/gemini)...'}</p>`;
+
+        const testPayload = {
+          contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
+          generationConfig: { maxOutputTokens: 16 }
+        };
+
+        try {
+          const { data, endpointLabel } = await sendAiPayload(testPayload, keyInput);
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (replyText) {
+            el.aiStatusBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs leading-relaxed mb-4';
+            el.aiStatusBox.innerHTML = `<p class="font-bold text-emerald-900">Koneksi Berhasil!</p><p class="mt-0.5 text-emerald-700">Terhubung melalui <strong>${escapeHtml(endpointLabel)}</strong>. AI Vision siap menganalisis gambar &amp; video Anda.</p>`;
+            showToast(`Koneksi AI aktif (${endpointLabel}).`, 'success');
+          } else {
+            throw new Error('Server tidak mengembalikan teks respon.');
+          }
+        } catch (err) {
+          const errMsg = err?.message || 'Tidak dapat terhubung ke server AI.';
+          el.aiStatusBox.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs leading-relaxed mb-4';
+          el.aiStatusBox.innerHTML = `<p class="font-bold text-rose-900">Koneksi Gagal</p><p class="mt-0.5 text-rose-700 break-words">Detail: <strong>${escapeHtml(errMsg)}</strong></p>`;
+          showToast('Tes koneksi AI gagal. Lihat detail di pengaturan.', 'error');
+        } finally {
+          el.btnTestAiConnection.disabled = false;
+          el.btnTestAiConnection.textContent = 'Tes Koneksi';
+        }
+      }
+
       function buildGeneratedMetadata(item, visual) {
         const fileTokens = extractMeaningfulTokens(item.filename);
         const contextTokens = extractMeaningfulTokens(state.autoContext);
@@ -1547,7 +1703,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
         };
       }
 
-      /** Menjalankan Generate Otomatis untuk 1 item dengan validasi ketat & pelaporan status fallback jujur */
       async function autoGenerateForItem(item, expectedEpoch) {
         let visual = visualMetaCache.get(item.id);
         if (!visual) {
@@ -1571,13 +1726,11 @@ Please analyze the visual content of this image/frame and provide optimal micros
               if (batchEpoch !== expectedEpoch) return { aborted: true };
 
               if (aiResult && aiResult.title) {
-                // Validasi ketat Judul (bebas merek & ≤ 200 karakter)
                 let cleanTitle = stripForbiddenFromText(aiResult.title, false);
                 if (cleanTitle.length > MAX_TITLE_CHARS) {
                   cleanTitle = cleanTitle.slice(0, MAX_TITLE_CHARS - 1).trim();
                 }
 
-                // Validasi ketat Keywords (trim, deduplikasi, bebas merek, batas target)
                 const rawKwArray = Array.isArray(aiResult.keywords)
                   ? aiResult.keywords
                   : parseKeywords(aiResult.keywords);
@@ -1594,10 +1747,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
                   }
                 }
 
-                // Validasi ketat Kategori Adobe Stock ('1'–'21')
                 const validCat = normalizeAdobeCategory(aiResult.category, localFallbackPreview.category);
 
-                // Pastikan item masih ada di batch sebelum memperbarui
                 if (!state.items.some((it) => it.id === item.id)) return { aborted: true };
 
                 item.title = cleanTitle || localFallbackPreview.title;
@@ -1671,11 +1822,10 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
             const itemId = generationQueue.shift();
             const item = state.items.find((it) => it.id === itemId);
-            if (!item) continue; // Item mungkin sudah dihapus pengguna saat mengantre
+            if (!item) continue;
 
             const remaining = generationQueue.length;
             const totalNow = processedCount + 1 + remaining;
-            const modeLabel = state.engine === 'server' ? 'AI Server' : 'Lokal';
 
             el.btnGenerateAll.innerHTML = `<span>Memproses ${processedCount + 1}/${totalNow}...</span>`;
             el.autosaveText.textContent = `Menganalisis (${processedCount + 1}/${totalNow})...`;
@@ -1694,7 +1844,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
             } catch (err) {
               console.error(`Gagal generate untuk ${item.filename}:`, err);
             } finally {
-              // Hanya perbarui UI jika item belum dihapus & belum reset
               if (batchEpoch === currentEpoch && state.items.some((it) => it.id === item.id)) {
                 item.isGenerating = false;
                 if (currentFilter !== 'all') {
@@ -1706,7 +1855,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
               }
             }
 
-            // Jeda ringan antar request AI Server agar ramah kuota RPM
             if (batchEpoch === currentEpoch && state.engine === 'server' && generationQueue.length > 0) {
               await new Promise((resolve) => setTimeout(resolve, 650));
             }
@@ -1714,11 +1862,12 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
           if (batchEpoch === currentEpoch && processedCount > 0) {
             saveToStorage(true);
+            const shortReason = lastAiErrorMessage ? ` (${lastAiErrorMessage.slice(0, 90)})` : '';
 
             if (fallbackCount > 0 && serverSuccessCount === 0) {
-              showToast(`AI Server tidak merespons — ${fallbackCount} file beralih otomatis ke Mesin Lokal Offline.`, 'warning');
+              showToast(`AI Server gagal${shortReason} — ${fallbackCount} file beralih ke Mesin Lokal.`, 'warning');
             } else if (fallbackCount > 0 && serverSuccessCount > 0) {
-              showToast(`Selesai: ${serverSuccessCount} file via AI Server, ${fallbackCount} file beralih ke Lokal Offline.`, 'warning');
+              showToast(`Selesai: ${serverSuccessCount} file via AI Server, ${fallbackCount} file beralih ke Lokal.`, 'warning');
             } else if (serverSuccessCount > 0) {
               showToast(`Berhasil menganalisis ${serverSuccessCount} file via AI Vision Server!`, 'success');
             } else if (localDirectCount > 0) {
@@ -1855,7 +2004,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
             continue;
           }
 
-          // Pulihkan atau perbarui pratinjau jika nama file sudah ada
           const existingItem = state.items.find((it) => it.filename === file.name);
           if (existingItem) {
             if (mediaUrlCache.has(existingItem.id)) {
@@ -1863,7 +2011,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
             }
             mediaUrlCache.set(existingItem.id, URL.createObjectURL(file));
             visualMetaCache.delete(existingItem.id);
-            base64ThumbnailCache.delete(existingItem.id); // Fix: bersihkan cache base64 usang
+            base64ThumbnailCache.delete(existingItem.id);
             existingItem.fileSize = file.size;
             restoredCount++;
 
@@ -1932,8 +2080,20 @@ Please analyze the visual content of this image/frame and provide optimal micros
        * 8. RENDER ANTARMUKA & PEMBARUAN VALIDASI REAL-TIME
        * ========================================================================= */
 
+      function syncAiSettingsBox() {
+        const hasCustomKey = Boolean((state.customApiKey || '').trim());
+        if (hasCustomKey) {
+          el.aiStatusBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs leading-relaxed mb-4';
+          el.aiStatusBox.innerHTML = `<p class="font-bold text-emerald-900">Mode Aktif: API Key Pribadi (Browser Lokal)</p><p class="mt-0.5 text-emerald-700">Koneksi langsung menggunakan API Key yang tersimpan aman hanya di browser ini. Kosongkan jika ingin memakai Cloudflare Pages Proxy (<code>/api/gemini</code>).</p>`;
+        } else {
+          el.aiStatusBox.className = 'p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs leading-relaxed mb-4';
+          el.aiStatusBox.innerHTML = `<p class="font-bold text-sky-900">Mode Otomatis: Cloudflare Pages Proxy (/api/gemini)</p><p class="mt-0.5 text-sky-700">Jika kolom API Key dikosongkan, aplikasi otomatis memanggil <strong>/api/gemini</strong> dengan Secret <code>GEMINI_API_KEY</code> di Cloudflare. Atau masukkan API Key pribadi Anda di bawah.</p>`;
+        }
+      }
+
       function syncEngineUI() {
         const isServer = state.engine === 'server';
+        const usingCustom = Boolean((state.customApiKey || '').trim());
 
         if (isServer) {
           el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer';
@@ -1943,7 +2103,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
           el.engineNoticeBar.innerHTML = `
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
-              <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file dianalisis langsung oleh model server Gemini 3 Flash. Judul &amp; kata kunci dihasilkan akurat berdasarkan objek visual nyata.</span>
+              <span><strong>Mode AI Vision Server Aktif:</strong> ${usingCustom ? 'Terhubung via API Key pribadi (tersimpan lokal di browser).' : 'Terhubung otomatis via Cloudflare Pages Proxy (<code>/api/gemini</code>).'}</span>
             </div>
             <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>`;
         } else {
@@ -1975,7 +2135,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
         });
       }
 
-      /** Menyelaraskan tampilan tombol filter agar selalu akurat (termasuk saat reset) */
       function syncFilterUI() {
         el.filterButtons.forEach((b) => {
           const active = b.dataset.filter === currentFilter;
@@ -2220,11 +2379,10 @@ Please analyze the visual content of this image/frame and provide optimal micros
               </button>
             </div>
 
-            <!-- Kolom Kanan: Metadata Hasil Otomatis (Terkunci sementara saat isGenerating) -->
+            <!-- Kolom Kanan: Metadata Hasil Otomatis -->
             <div class="md:col-span-9 lg:col-span-10 space-y-3.5">
               <div class="forbidden-slot">${buildForbiddenBannerHtml(item.id, v)}</div>
 
-              <!-- Judul + Kategori Sebaris Rapi -->
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
                 <div class="lg:col-span-8">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
@@ -2253,7 +2411,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
                 </div>
               </div>
 
-              <!-- Kata Kunci -->
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label for="${kwTextareaId}" class="text-xs font-bold text-slate-700">Kata Kunci (Keywords)</label>
@@ -2420,7 +2577,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
        * ========================================================================= */
 
       function executeResetBatch() {
-        // Batalkan antrean aktif secara bersih
         batchEpoch++;
         generationQueue = [];
         isQueueRunning = false;
@@ -2442,14 +2598,14 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.searchInput.value = '';
         currentSearch = '';
         currentFilter = 'all';
-        syncFilterUI(); // Fix: selaraskan tombol filter kembali ke "Semua"
+        syncFilterUI();
 
-        localStorage.removeItem(STORAGE_KEY);
-        el.autosaveText.textContent = 'Data direset';
+        saveToStorage(true);
+        el.autosaveText.textContent = 'Batch direset';
         closeModal(el.resetModal);
         renderAllItems();
         updateDashboardStats();
-        showToast('Seluruh batch & data lokal berhasil dihapus.', 'success');
+        showToast('Seluruh batch berhasil dihapus (pengaturan API tetap aman).', 'success');
       }
 
       function openModal(modalEl) {
@@ -2467,7 +2623,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
        * ========================================================================= */
 
       function bindEvents() {
-        // Drag-and-Drop & File Input
         el.dropZone.addEventListener('click', () => el.fileInput.click());
         el.dropZone.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -2528,20 +2683,33 @@ Please analyze the visual content of this image/frame and provide optimal micros
         // Modal Pengaturan AI Server
         el.btnAiSettings.addEventListener('click', () => {
           el.inputCustomApiKey.value = state.customApiKey || '';
+          syncAiSettingsBox();
           openModal(el.aiSettingsModal);
         });
         el.btnCloseAiSettings.addEventListener('click', () => closeModal(el.aiSettingsModal));
+        el.btnTestAiConnection.addEventListener('click', testAiConnection);
         el.btnClearApiKey.addEventListener('click', () => {
           el.inputCustomApiKey.value = '';
           state.customApiKey = '';
+          activeAiEndpointCache = null;
+          syncAiSettingsBox();
+          syncEngineUI();
           saveToStorage(true);
-          showToast('API Key kustom dikosongkan (kembali ke koneksi bawaan).', 'info');
+          showToast('Beralih ke Cloudflare Pages Proxy (/api/gemini).', 'info');
         });
         el.btnSaveAiSettings.addEventListener('click', () => {
           state.customApiKey = el.inputCustomApiKey.value.trim();
+          activeAiEndpointCache = null;
+          syncAiSettingsBox();
+          syncEngineUI();
           saveToStorage(true);
           closeModal(el.aiSettingsModal);
-          showToast('Pengaturan koneksi AI Server disimpan.', 'success');
+          showToast(
+            state.customApiKey
+              ? 'API Key pribadi disimpan lokal di browser Anda.'
+              : 'Pengaturan disimpan (menggunakan Cloudflare Pages Proxy /api/gemini).',
+            'success'
+          );
         });
 
         // Kontrol Panel Generate Otomatis
@@ -2632,7 +2800,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
           if (idx === -1) return;
 
           if (action === 'delete-item') {
-            // Keluarkan dari antrean & bersihkan seluruh cache terkait agar bebas memory leak
             generationQueue = generationQueue.filter((qId) => qId !== id);
             if (mediaUrlCache.has(id)) {
               URL.revokeObjectURL(mediaUrlCache.get(id));
@@ -2688,7 +2855,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
           closeModal(el.csvPreviewModal);
         });
 
-        // Salin CSV yang kompatibel di iFrame + verifikasi keberhasilan
         el.btnCopyCsvText.addEventListener('click', () => {
           try {
             const tempTextarea = document.createElement('textarea');
@@ -2713,7 +2879,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
         // Modal Reset
         el.btnResetBatch.addEventListener('click', () => {
-          if (state.items.length === 0 && !localStorage.getItem(STORAGE_KEY)) {
+          if (state.items.length === 0) {
             showToast('Batch sudah kosong.', 'info');
             return;
           }
@@ -2771,6 +2937,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
           (w) => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(w)}</span>`
         ).join('');
 
+        syncAiSettingsBox();
         syncEngineUI();
         syncAgencyUI();
         syncFilterUI();
