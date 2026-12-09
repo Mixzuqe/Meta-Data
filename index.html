@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS CDN (v3) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     if (typeof tailwind !== 'undefined') {
@@ -26,7 +26,7 @@
     }
   </script>
 </head>
-<body class="bg-gradient-to-b from-sky-50 via-white to-sky-50/60 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-900">
+<body class="bg-gradient-to-b from-sky-50 via-white to-sky-50/60 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-900 overflow-x-hidden">
 
   <!-- ==================== HEADER / NAVBAR ==================== -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
@@ -43,7 +43,7 @@
             <h1 class="text-xl font-extrabold tracking-tight text-slate-900">
               Meta<span class="text-sky-600">Zall</span>
             </h1>
-            <span id="engineBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs">
+            <span id="engineBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               AI Vision Server (Gemini 3 Flash)
             </span>
@@ -62,7 +62,7 @@
 
         <!-- Penghitung File -->
         <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
-          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span><strong id="headerFileCount">0</strong> / 50 File</span>
@@ -70,7 +70,7 @@
 
         <!-- Tombol Konfigurasi AI Server -->
         <button id="btnAiSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
@@ -79,7 +79,7 @@
 
         <!-- Tombol Lihat Daftar Kata Terlarang -->
         <button id="btnShowForbiddenList" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
           </svg>
           <span class="hidden md:inline">Kata Terlarang</span>
@@ -87,7 +87,7 @@
 
         <!-- Tombol Reset Data -->
         <button id="btnResetBatch" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
           </svg>
           <span>Hapus Batch / Reset</span>
@@ -116,15 +116,15 @@
         <div id="dropZone" tabindex="0" role="button" aria-label="Area unggah file drag and drop" class="relative group border-2 border-dashed border-sky-300 hover:border-sky-500 bg-sky-50/50 hover:bg-sky-50 rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center min-h-[155px]">
           <input id="fileInput" type="file" multiple accept=".jpg,.jpeg,.png,.mp4,image/jpeg,image/png,video/mp4" class="hidden" />
           <div class="w-12 h-12 rounded-2xl bg-white text-sky-600 border border-sky-200 shadow-sm flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
           </div>
           <p class="text-sm font-semibold text-slate-800">
-            Tarik & lepaskan file ke sini, atau <span class="text-sky-600 underline decoration-sky-400">klik untuk memilih file</span>
+            Tarik &amp; lepaskan file ke sini, atau <span class="text-sky-600 underline decoration-sky-400">klik untuk memilih file</span>
           </p>
           <p class="text-xs text-slate-500 mt-1">
-            JPG, JPEG, PNG, MP4 • Terhubung ke AI Vision Server (Akurasi Tinggi & Pengenalan Objek Nyata)
+            JPG, JPEG, PNG, MP4 • Terhubung ke AI Vision Server (Akurasi Tinggi &amp; Pengenalan Objek Nyata)
           </p>
         </div>
 
@@ -198,14 +198,14 @@
         <!-- Tombol Ekspor -->
         <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
           <button id="btnPreviewCsv" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
             Pratinjau CSV
           </button>
           <button id="btnExportCsv" type="button" class="flex-[1.4] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md shadow-sky-200 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             Unduh File CSV
@@ -219,7 +219,7 @@
       <div class="bg-gradient-to-r from-sky-50 via-blue-50/70 to-sky-50 px-5 py-4 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
             </svg>
           </div>
@@ -229,10 +229,10 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- Toggle Pilihan Mesin -->
           <div class="inline-flex items-center rounded-xl bg-sky-100/70 p-1 border border-sky-200">
-            <button id="btnEngineServer" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer">
+            <button id="btnEngineServer" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer">
               🌟 AI Server
             </button>
             <button id="btnEngineLocal" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
@@ -268,20 +268,20 @@
             <label for="autoNicheSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Fokus Niche / Kategori</label>
             <select id="autoNicheSelect" class="w-full px-3 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
               <option value="auto">Otomatis (Deteksi AI Server)</option>
-              <option value="celebration">Perayaan & Liburan (Holidays/Christmas)</option>
-              <option value="people">Orang & Keluarga (People)</option>
-              <option value="lifestyle">Gaya Hidup & Momen (Lifestyle)</option>
-              <option value="nature">Alam & Pemandangan</option>
-              <option value="business">Bisnis & Kantor</option>
-              <option value="food">Makanan & Minuman</option>
-              <option value="technology">Teknologi & Digital</option>
-              <option value="architecture">Bangunan & Arsitektur</option>
-              <option value="graphic">Grafis & Latar Belakang</option>
-              <option value="animals">Hewan & Satwa</option>
-              <option value="plants">Tanaman & Bunga</option>
-              <option value="sports">Olahraga & Kebugaran</option>
-              <option value="travel">Wisata & Perjalanan</option>
-              <option value="transport">Transportasi & Jalan</option>
+              <option value="celebration">Perayaan &amp; Liburan (Holidays/Christmas)</option>
+              <option value="people">Orang &amp; Keluarga (People)</option>
+              <option value="lifestyle">Gaya Hidup &amp; Momen (Lifestyle)</option>
+              <option value="nature">Alam &amp; Pemandangan</option>
+              <option value="business">Bisnis &amp; Kantor</option>
+              <option value="food">Makanan &amp; Minuman</option>
+              <option value="technology">Teknologi &amp; Digital</option>
+              <option value="architecture">Bangunan &amp; Arsitektur</option>
+              <option value="graphic">Grafis &amp; Latar Belakang</option>
+              <option value="animals">Hewan &amp; Satwa</option>
+              <option value="plants">Tanaman &amp; Bunga</option>
+              <option value="sports">Olahraga &amp; Kebugaran</option>
+              <option value="travel">Wisata &amp; Perjalanan</option>
+              <option value="transport">Transportasi &amp; Jalan</option>
             </select>
           </div>
 
@@ -297,8 +297,8 @@
 
           <!-- Tombol Generate Semua -->
           <div class="md:col-span-2">
-            <button id="btnGenerateAll" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md shadow-sky-200 transition cursor-pointer">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="btnGenerateAll" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-md shadow-sky-200 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
               <span>Generate Semua</span>
@@ -307,10 +307,10 @@
         </div>
 
         <!-- Banner Info Mode Server -->
-        <div id="engineNoticeBar" class="mt-4 px-3.5 py-2.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-sky-800 flex items-center justify-between gap-3">
+        <div id="engineNoticeBar" class="mt-4 px-3.5 py-2.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-sky-800 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-            <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file gambar/frame video dianalisis oleh server Gemini 3 Flash. Judul & kata kunci dihasilkan akurat berdasarkan isi foto nyata.</span>
+            <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+            <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file gambar/frame video dianalisis oleh server Gemini 3 Flash. Judul &amp; kata kunci dihasilkan akurat berdasarkan isi foto nyata.</span>
           </div>
           <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>
         </div>
@@ -329,7 +329,7 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- Pencarian -->
           <div class="relative flex-1 sm:flex-none sm:w-64">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input id="searchInput" type="text" placeholder="Cari file, judul, atau kata kunci..." class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white" />
@@ -347,7 +347,7 @@
       <!-- Empty State -->
       <div id="emptyState" class="bg-white rounded-2xl border border-dashed border-sky-200 p-10 sm:p-14 text-center">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center mb-4 border border-sky-100">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
@@ -370,24 +370,24 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="mt-10 border-t border-sky-100 bg-white/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p><strong>MetaZall</strong> — Generator metadata microstock otomatis berbasis AI Vision Server & pemrosesan CSV langsung.</p>
+      <p><strong>MetaZall</strong> — Generator metadata microstock otomatis berbasis AI Vision Server &amp; pemrosesan CSV langsung.</p>
       <p>Validasi Real-Time: Judul ≤ 200 karakter • Kata Kunci 15–49 kata • Bebas Merek Dagang</p>
     </div>
   </footer>
 
   <!-- ==================== MODAL KONFIRMASI RESET ==================== -->
-  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
           </svg>
         </div>
         <div>
-          <h3 class="text-base font-bold text-slate-900">Hapus Seluruh Batch & Reset Data?</h3>
+          <h3 class="text-base font-bold text-slate-900">Hapus Seluruh Batch &amp; Reset Data?</h3>
           <p class="text-sm text-slate-500 mt-1">
-            Semua file dan metadata yang tersimpan otomatis di browser akan dihapus permanen. Pastikan Anda sudah mengunduh CSV jika masih dibutuhkan.
+            Semua file, antrean aktif, dan metadata yang tersimpan otomatis di browser akan dihapus permanen. Pastikan Anda sudah mengunduh CSV jika masih dibutuhkan.
           </p>
         </div>
       </div>
@@ -403,15 +403,15 @@
   </div>
 
   <!-- ==================== MODAL PRATINJAU CSV ==================== -->
-  <div id="csvPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <div id="csvPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-sky-100 overflow-hidden">
       <div class="px-5 py-4 bg-sky-50 border-b border-sky-100 flex items-center justify-between gap-3">
         <div>
           <h3 id="csvPreviewTitle" class="text-base font-bold text-slate-900">Pratinjau Output CSV</h3>
           <p id="csvPreviewSubtitle" class="text-xs text-slate-500 mt-0.5">Format UTF-8 dengan BOM siap buka di Microsoft Excel</p>
         </div>
-        <button id="btnCloseCsvPreview" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-sky-100 hover:text-slate-800 transition cursor-pointer" aria-label="Tutup">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnCloseCsvPreview" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-sky-100 hover:text-slate-800 transition cursor-pointer" aria-label="Tutup pratinjau CSV">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -434,15 +434,15 @@
   </div>
 
   <!-- ==================== MODAL DAFTAR KATA TERLARANG ==================== -->
-  <div id="forbiddenModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <div id="forbiddenModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[82vh] flex flex-col shadow-2xl border border-sky-100 overflow-hidden">
       <div class="px-5 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Daftar Kata Berisiko Merek Dagang & Terlarang</h3>
+          <h3 class="text-base font-bold text-slate-900">Daftar Kata Berisiko Merek Dagang &amp; Terlarang</h3>
           <p class="text-xs text-slate-600 mt-0.5">Generate Otomatis akan menyaring kata-kata berikut secara otomatis dan validasi real-time akan memperingatkan jika muncul.</p>
         </div>
-        <button id="btnCloseForbiddenModal" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-amber-100 transition cursor-pointer" aria-label="Tutup">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnCloseForbiddenModal" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-amber-100 transition cursor-pointer" aria-label="Tutup daftar kata terlarang">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -459,12 +459,12 @@
   </div>
 
   <!-- ==================== MODAL PRATINJAU MEDIA (LIGHTBOX) ==================== -->
-  <div id="mediaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs p-4">
+  <div id="mediaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
         <p id="mediaModalTitle" class="text-sm font-bold text-slate-800 truncate"></p>
-        <button id="btnCloseMediaModal" type="button" class="p-1.5 rounded-xl text-slate-500 hover:bg-slate-200 transition cursor-pointer" aria-label="Tutup pratinjau">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnCloseMediaModal" type="button" class="p-1.5 rounded-xl text-slate-500 hover:bg-slate-200 transition cursor-pointer" aria-label="Tutup pratinjau media">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -474,12 +474,12 @@
   </div>
 
   <!-- ==================== MODAL PENGATURAN AI SERVER ==================== -->
-  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-sky-100">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
@@ -488,8 +488,8 @@
             <p class="text-xs text-slate-500">Menganalisis objek gambar langsung melalui server cloud Google.</p>
           </div>
         </div>
-        <button id="btnCloseAiSettings" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnCloseAiSettings" type="button" aria-label="Tutup pengaturan AI" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -498,17 +498,18 @@
       <!-- Kotak Status Berwarna Hijau -->
       <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs leading-relaxed mb-4">
         <p class="font-bold text-emerald-900">Status: Siap Digunakan</p>
-        <p class="mt-0.5 text-emerald-700">Di lingkungan ini, koneksi server AI sudah otomatis terhubung ke model <strong>gemini-3-flash-preview</strong> tanpa konfigurasi tambahan.</p>
+        <p class="mt-0.5 text-emerald-700">Di lingkungan ini, koneksi server AI sudah otomatis terhubung ke model <strong>gemini-3-flash-preview</strong>. Jika dibuka di hosting mandiri, Anda dapat memasukkan API Key pribadi di bawah.</p>
       </div>
 
       <div class="space-y-4 text-xs text-slate-600">
         <div>
           <label for="inputCustomApiKey" class="block font-bold text-slate-700 mb-1.5">
-            Google Gemini API Key <span class="font-normal text-slate-500">(Opsional jika memiliki API key sendiri)</span>
+            Google Gemini API Key <span class="font-normal text-slate-500">(Opsional — biarkan kosong untuk memakai koneksi bawaan)</span>
           </label>
           <input
             id="inputCustomApiKey"
             type="password"
+            autocomplete="off"
             placeholder="Masukkan API Key (AIzaSy...)"
             class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition"
           />
@@ -516,6 +517,9 @@
       </div>
 
       <div class="mt-6 flex justify-end gap-2.5">
+        <button id="btnClearApiKey" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Kosongkan Key
+        </button>
         <button id="btnSaveAiSettings" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition cursor-pointer">
           Simpan Pengaturan
         </button>
@@ -566,10 +570,12 @@
         { id: '21', name: '21 - Travel',                     shutterstock: 'Parks/Outdoor' }
       ];
 
-      // Daftar kata berisiko merek dagang / hak cipta
+      const VALID_ADOBE_CATEGORY_IDS = new Set(ADOBE_CATEGORIES.map((c) => c.id));
+
+      // Daftar kata berisiko merek dagang / hak cipta (diperbaiki agar tidak memblokir kata umum seperti buah "apple" atau hutan "amazon")
       const FORBIDDEN_WORDS = [
         'Nike', 'Adidas', 'Puma', 'Reebok', 'Under Armour', 'New Balance',
-        'Apple', 'iPhone', 'iPad', 'MacBook', 'AirPods', 'iOS', 'Samsung', 'Galaxy',
+        'Apple Logo', 'Apple Watch', 'iPhone', 'iPad', 'MacBook', 'AirPods', 'iOS', 'Samsung', 'Galaxy',
         'Sony', 'PlayStation', 'Nintendo', 'Xbox', 'Microsoft', 'Windows',
         'Google', 'Android', 'YouTube', 'Facebook', 'Instagram', 'TikTok', 'WhatsApp', 'Meta', 'Twitter',
         'Disney', 'Mickey Mouse', 'Marvel', 'Avengers', 'Spider-Man', 'Spiderman', 'Batman', 'Superman',
@@ -577,9 +583,9 @@
         'Coca-Cola', 'Coca Cola', 'Pepsi', 'Starbucks', 'McDonald\'s', 'McDonalds', 'KFC', 'Red Bull', 'Nestle',
         'Tesla', 'Toyota', 'Honda', 'BMW', 'Mercedes', 'Mercedes-Benz', 'Ferrari', 'Lamborghini', 'Porsche', 'Ford',
         'Gucci', 'Louis Vuitton', 'Chanel', 'Prada', 'Dior', 'Rolex', 'Hermes', 'Zara',
-        'Netflix', 'Amazon', 'Adobe', 'Photoshop', 'Illustrator', 'Visa', 'Mastercard', 'PayPal',
+        'Netflix', 'Amazon Prime', 'Adobe', 'Photoshop', 'Illustrator', 'Visa', 'Mastercard', 'PayPal',
         'Olympic', 'Olympics', 'FIFA', 'NBA', 'NASA', 'FBI', 'CIA',
-        'Santa', 'Santa Claus', 'Eiffel Tower', 'Hollywood', 'Red Cross',
+        'Santa Claus', 'Eiffel Tower', 'Hollywood', 'Red Cross',
         'Logo', 'Trademark', 'Copyright', 'Watermark', 'Brand'
       ];
 
@@ -653,11 +659,11 @@
         return false;
       }
 
-      // Basis pengetahuan klaster niche microstock (kategori, pemicu kata, frasa judul, & bank keyword komersial)
+      // Basis pengetahuan klaster niche microstock (sudah dibersihkan dari duplikat & konflik trigger)
       const NICHE_PROFILES = {
         celebration: {
-          adobeCategory: '13', // People / Lifestyle
-          triggers: ['christmas', 'xmas', 'present', 'presents', 'gift', 'gifts', 'holiday', 'holidays', 'celebration', 'celebrating', 'celebrate', 'party', 'birthday', 'festival', 'festive', 'santa', 'box', 'boxes', 'ribbon', 'surprise', 'opening', 'winter', 'december', 'eve', 'tradition', 'merry', 'seasonal', 'cheer', 'anniversary'],
+          adobeCategory: '13',
+          triggers: ['christmas', 'xmas', 'present', 'presents', 'gift', 'gifts', 'holiday', 'holidays', 'celebration', 'celebrating', 'celebrate', 'party', 'birthday', 'festival', 'festive', 'box', 'boxes', 'ribbon', 'surprise', 'opening', 'winter', 'december', 'eve', 'tradition', 'merry', 'seasonal', 'cheer', 'anniversary'],
           titleLead: 'Joyful holiday celebration with gifts',
           keywords: ['christmas', 'xmas', 'holiday', 'present', 'presents', 'gift', 'gifts', 'celebration', 'festive', 'december', 'winter', 'family', 'children', 'happy', 'joyful', 'surprise', 'opening', 'tree', 'season', 'seasonal', 'together', 'tradition', 'cheer', 'cheerful', 'ribbon', 'box', 'celebrating', 'eve', 'joy', 'love', 'indoor', 'cozy']
         },
@@ -687,7 +693,7 @@
         },
         food: {
           adobeCategory: '7',
-          triggers: ['food', 'drink', 'coffee', 'tea', 'milk', 'cafe', 'restaurant', 'culinary', 'meal', 'breakfast', 'lunch', 'dinner', 'dish', 'rice', 'noodle', 'bread', 'cake', 'dessert', 'fruit', 'vegetable', 'kitchen', 'cooking', 'delicious', 'cup', 'glass', 'juice', 'bakery', 'snack', 'satay', 'salad', 'espresso', 'latte', 'cheese', 'recipe', 'tasty', 'gourmet', 'dining'],
+          triggers: ['food', 'drink', 'coffee', 'tea', 'milk', 'cafe', 'restaurant', 'culinary', 'meal', 'breakfast', 'lunch', 'dinner', 'dish', 'rice', 'noodle', 'bread', 'cake', 'dessert', 'fruit', 'vegetable', 'kitchen', 'cooking', 'delicious', 'cup', 'glass', 'juice', 'bakery', 'snack', 'satay', 'salad', 'espresso', 'latte', 'cheese', 'recipe', 'tasty', 'gourmet', 'dining', 'apple'],
           titleLead: 'Fresh culinary gourmet presentation',
           keywords: ['food', 'culinary', 'fresh', 'delicious', 'gourmet', 'tasty', 'nutrition', 'healthy', 'ingredient', 'dining', 'restaurant', 'cafe', 'cuisine', 'meal', 'homemade', 'organic', 'appetizing', 'menu', 'table', 'plate', 'flavor', 'cooking', 'diet', 'lifestyle', 'closeup', 'beverage', 'snack', 'artisan']
         },
@@ -719,7 +725,7 @@
           adobeCategory: '14',
           triggers: ['plant', 'plants', 'flower', 'flowers', 'leaf', 'leaves', 'tree', 'trees', 'botanical', 'garden', 'blossom', 'petal', 'floral', 'green', 'foliage', 'succulent', 'grass', 'branch', 'seed', 'herb', 'organic'],
           titleLead: 'Fresh botanical plant and foliage',
-          keywords: ['plant', 'botanical', 'nature', 'leaf', 'foliage', 'green', 'floral', 'flower', 'garden', 'fresh', 'organic', 'growth', 'natural', 'bloom', 'spring', 'summer', 'ecology', 'environment', 'flora', 'closeup', 'macro', 'garden', 'petal', 'tropical', 'life', 'vitality', 'calm', 'background']
+          keywords: ['plant', 'botanical', 'nature', 'leaf', 'foliage', 'green', 'floral', 'flower', 'garden', 'fresh', 'organic', 'growth', 'natural', 'bloom', 'spring', 'summer', 'ecology', 'environment', 'flora', 'closeup', 'macro', 'petal', 'tropical', 'life', 'vitality', 'calm', 'background', 'greenery']
         },
         sports: {
           adobeCategory: '18',
@@ -742,7 +748,7 @@
       };
 
       /* =========================================================================
-       * 2. STATE APLIKASI
+       * 2. STATE APLIKASI & ANTREAN TERPUSAT (ANTI RACE-CONDITION)
        * ========================================================================= */
       let state = {
         agency: 'adobe',
@@ -758,9 +764,16 @@
       const mediaUrlCache = new Map();
       const visualMetaCache = new Map();
       const base64ThumbnailCache = new Map();
+
       let currentFilter = 'all';
       let currentSearch = '';
       let saveTimeout = null;
+
+      // Sistem Antrean Tunggal agar tidak terjadi race condition atau crash saat item dihapus/reset
+      let generationQueue = [];
+      let isQueueRunning = false;
+      let batchEpoch = 0; // Bertambah setiap reset agar respons asinkron usang langsung dibuang
+      let defaultGenerateAllHtml = '';
 
       /* =========================================================================
        * 3. REFERENSI ELEMEN DOM
@@ -784,6 +797,7 @@
         btnAiSettings: document.getElementById('btnAiSettings'),
         aiSettingsModal: document.getElementById('aiSettingsModal'),
         btnCloseAiSettings: document.getElementById('btnCloseAiSettings'),
+        btnClearApiKey: document.getElementById('btnClearApiKey'),
         btnSaveAiSettings: document.getElementById('btnSaveAiSettings'),
         inputCustomApiKey: document.getElementById('inputCustomApiKey'),
         // Auto-Generate Controls
@@ -847,9 +861,19 @@
         return found ? found.shutterstock : 'Miscellaneous';
       }
 
+      /** Memastikan ID kategori Adobe Stock selalu valid ('1'–'21'), termasuk jika AI mengembalikan '13 - People' */
+      function normalizeAdobeCategory(rawCategory, fallback = '8') {
+        if (rawCategory === null || rawCategory === undefined) return fallback;
+        const str = String(rawCategory).trim();
+        if (VALID_ADOBE_CATEGORY_IDS.has(str)) return str;
+        const match = str.match(/^(\d{1,2})\b/);
+        if (match && VALID_ADOBE_CATEGORY_IDS.has(match[1])) return match[1];
+        return fallback;
+      }
+
       function parseKeywords(rawText) {
         if (!rawText) return [];
-        return rawText
+        return String(rawText)
           .split(',')
           .map((k) => k.trim())
           .filter((k) => k.length > 0);
@@ -889,6 +913,7 @@
         return detected;
       }
 
+      /** Membersihkan kata terlarang tanpa meninggalkan koma/tanda baca menggantung */
       function stripForbiddenFromText(text, isKeywordList = false) {
         if (!text) return '';
         if (isKeywordList) {
@@ -896,12 +921,17 @@
             .filter((kw) => detectForbiddenWords(kw).length === 0)
             .join(', ');
         }
-        let cleaned = text;
+        let cleaned = String(text);
         for (const entry of FORBIDDEN_REGEX_LIST) {
           const globalRe = new RegExp(entry.regex.source, 'gi');
           cleaned = cleaned.replace(globalRe, '');
         }
-        return cleaned.replace(/\s{2,}/g, ' ').replace(/\s+([,.;!?])/g, '$1').trim();
+        return cleaned
+          .replace(/\s{2,}/g, ' ')
+          .replace(/,\s*,+/g, ',')
+          .replace(/\s+([,.;!?])/g, '$1')
+          .replace(/^[,;:\-\s]+|[,;:\-\s]+$/g, '')
+          .trim();
       }
 
       function validateItem(item) {
@@ -970,14 +1000,13 @@
         setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-2');
           setTimeout(() => toast.remove(), 300);
-        }, 3200);
+        }, 3500);
       }
 
       /* =========================================================================
-       * 5. MESIN ANALISIS VISUAL & GENERATE METADATA OTOMATIS (100% LOKAL)
+       * 5. MESIN ANALISIS VISUAL & GENERATE METADATA OTOMATIS (LOKAL)
        * ========================================================================= */
 
-      /** Mengonversi RGB menjadi label warna komersial */
       function classifyRgbColor(r, g, b) {
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
@@ -1008,7 +1037,6 @@
         return 'pink';
       }
 
-      /** Menganalisis visual gambar/video secara lokal via Canvas & Video API */
       function analyzeMediaVisuals(url, isVideo, ext) {
         return new Promise((resolve) => {
           const fallback = {
@@ -1054,7 +1082,6 @@
             return;
           }
 
-          // Analisis Gambar dengan Canvas mini (48x48 piksel — sangat cepat & ringan)
           const img = new Image();
           const timer = setTimeout(() => resolve(fallback), 2500);
 
@@ -1158,11 +1185,9 @@
         });
       }
 
-      /** Mengekstrak kata bermakna (Inggris) dari nama file dan teks konteks opsional */
       function extractMeaningfulTokens(rawString) {
         if (!rawString) return [];
         const withoutExt = rawString.replace(/\.[^/.]+$/, '');
-        // Pisahkan camelCase, angka menempel, underscore, strip, koma, spasi
         const separated = withoutExt
           .replace(/([a-z])([A-Z])/g, '$1 $2')
           .replace(/[^a-zA-Z\s]/g, ' ')
@@ -1175,7 +1200,6 @@
         for (const w of rawWords) {
           if (w.length < 3 || NOISE_TOKENS.has(w)) continue;
           const mapped = ID_TO_EN[w] || w;
-          // Lewati kata terlarang sejak tahap ekstraksi
           if (detectForbiddenWords(mapped).length > 0) continue;
           if (!seen.has(mapped)) {
             seen.add(mapped);
@@ -1185,7 +1209,6 @@
         return result;
       }
 
-      /** Memilih profil niche terbaik secara otomatis */
       function detectBestNiche(tokens, visual, forcedNiche) {
         if (forcedNiche && forcedNiche !== 'auto' && NICHE_PROFILES[forcedNiche]) {
           return forcedNiche;
@@ -1213,7 +1236,6 @@
           }
         }
 
-        // Jika nama file tidak memiliki kata kunci jelas, gunakan petunjuk visual yang netral
         if (bestScore === 0) {
           if (visual.hasTransparency || visual.whiteBackground) return 'graphic';
           if (visual.colors.includes('green') || visual.colors.includes('blue') || visual.colors.includes('teal')) return 'nature';
@@ -1227,7 +1249,7 @@
        * 5B. MESIN AI VISION SERVER (GEMINI 3 FLASH VISION)
        * ========================================================================= */
 
-      /** Ekstraksi thumbnail base64 terkompresi dari file foto/video untuk dikirim ke AI Server */
+      /** Ekstraksi thumbnail base64 terkompresi (dengan perbaikan untuk video pendek agar tidak timeout) */
       function extractCompressedBase64(item) {
         if (base64ThumbnailCache.has(item.id)) {
           return Promise.resolve(base64ThumbnailCache.get(item.id));
@@ -1237,18 +1259,23 @@
         if (!url) return Promise.resolve(null);
 
         return new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(val);
+          };
+
+          const timer = setTimeout(() => finish(null), 4000);
+
           if (item.isVideo) {
             const video = document.createElement('video');
             video.preload = 'auto';
             video.muted = true;
-            const timer = setTimeout(() => resolve(null), 3500);
+            video.playsInline = true;
 
-            video.onloadeddata = () => {
-              video.currentTime = Math.min(1.0, (video.duration || 2) / 2);
-            };
-
-            video.onseeked = () => {
-              clearTimeout(timer);
+            const captureFrame = () => {
               try {
                 const maxDim = 720;
                 let w = video.videoWidth || 640;
@@ -1265,26 +1292,32 @@
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
                 const base64 = dataUrl.split(',')[1];
                 base64ThumbnailCache.set(item.id, base64);
-                resolve(base64);
+                finish(base64);
               } catch (e) {
-                resolve(null);
+                finish(null);
               }
             };
 
-            video.onerror = () => {
-              clearTimeout(timer);
-              resolve(null);
+            video.onloadeddata = () => {
+              const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+              const targetTime = dur > 0 ? Math.min(1.0, dur / 2) : 0;
+              // Jika video sangat pendek atau sudah di targetTime, langsung ambil frame tanpa menunggu onseeked
+              if (targetTime <= 0.05 || Math.abs(video.currentTime - targetTime) < 0.02) {
+                captureFrame();
+              } else {
+                video.currentTime = targetTime;
+              }
             };
+
+            video.onseeked = captureFrame;
+            video.onerror = () => finish(null);
             video.src = url;
             return;
           }
 
           // Gambar (.jpg, .jpeg, .png)
           const img = new Image();
-          const timer = setTimeout(() => resolve(null), 3500);
-
           img.onload = () => {
-            clearTimeout(timer);
             try {
               const maxDim = 800;
               let w = img.naturalWidth || 800;
@@ -1301,32 +1334,29 @@
               const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
               const base64 = dataUrl.split(',')[1];
               base64ThumbnailCache.set(item.id, base64);
-              resolve(base64);
+              finish(base64);
             } catch (e) {
-              resolve(null);
+              finish(null);
             }
           };
 
-          img.onerror = () => {
-            clearTimeout(timer);
-            resolve(null);
-          };
+          img.onerror = () => finish(null);
           img.src = url;
         });
       }
 
-      /** Memanggil API AI Server (Gemini 3 Flash Vision) dengan exponential backoff */
+      /** Memanggil API AI Server (Gemini 3 Flash Vision) — tidak mengulang error fatal (400/401/403/404) */
       async function callGeminiVisionApi(item, base64Data, targetKwCount) {
-        const apiKey = state.customApiKey || "";
+        const apiKey = state.customApiKey || '';
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
         const systemPrompt = `You are a world-class microstock keywording and metadata specialist for Adobe Stock, Shutterstock, and Freepik.
 Visually analyze the provided image or video frame with high precision:
-1. Title: Create an authentic, commercially attractive English title describing what is ACTUALLY seen in the image (subject, action, setting, lighting, mood). Length: 60-180 characters. NEVER include prohibited trademark names (e.g., Apple, Nike, Disney, Marvel, Sony, etc.) or words like "wide angle view", "photoshop", "watermark", "logo", "brand".
-2. Keywords: Produce an array of EXACTLY ${targetKwCount} relevant English keywords in order of buyer intent (primary subject first, then secondary objects, actions, setting, atmosphere, commercial concept). No trademarks, no duplicates. For people/family/children opening presents or celebrating, focus strictly on family, holidays, celebration, and emotion—never mention food or dining unless food is clearly the central subject.
-3. Category: Select the best Adobe Stock category number from '1' to '21':
-'1' Animals, '2' Buildings and Architecture, '3' Business, '4' Drinks, '5' The Environment, '6' States of Mind, '7' Food, '8' Graphic Resources, '9' Hobbies and Leisure, '10' Industry, '11' Landscapes, '12' Lifestyle, '13' People, '14' Plants and Flowers, '15' Culture and Religion, '16' Science, '17' Social Issues, '18' Sports, '19' Technology, '20' Transport, '21' Travel. (For family, children, and people celebrating or opening gifts, choose '13' People or '12' Lifestyle; NEVER choose '7' Food).
-4. ShutterstockCategory: Matching official Shutterstock category name (e.g., 'People', 'Holidays', 'Lifestyle').`;
+1. Title: Create an authentic, commercially attractive English title describing what is ACTUALLY seen in the image (subject, action, setting, lighting, mood). Length: 60-180 characters. NEVER exceed 200 characters. NEVER include prohibited trademark names (e.g., Nike, Disney, Marvel, Sony, iPhone, etc.) or words like "photoshop", "watermark", "logo", "brand".
+2. Keywords: Produce an array of EXACTLY ${targetKwCount} unique relevant English keywords in order of buyer intent (primary subject first, then secondary objects, actions, setting, atmosphere, commercial concept). No trademarks, no duplicates.
+3. Category: Return ONLY the numeric string ID from '1' to '21' matching Adobe Stock:
+'1' Animals, '2' Buildings and Architecture, '3' Business, '4' Drinks, '5' The Environment, '6' States of Mind, '7' Food, '8' Graphic Resources, '9' Hobbies and Leisure, '10' Industry, '11' Landscapes, '12' Lifestyle, '13' People, '14' Plants and Flowers, '15' Culture and Religion, '16' Science, '17' Social Issues, '18' Sports, '19' Technology, '20' Transport, '21' Travel.
+4. ShutterstockCategory: Matching official Shutterstock category name (e.g., 'People', 'Nature', 'Business/Finance').`;
 
         const userPrompt = `Filename: "${item.filename}". Optional user topic hint: "${state.autoContext}". Focus Niche hint: "${state.autoNiche}".
 Please analyze the visual content of this image/frame and provide optimal microstock metadata in valid JSON.`;
@@ -1334,12 +1364,12 @@ Please analyze the visual content of this image/frame and provide optimal micros
         const payload = {
           contents: [
             {
-              role: "user",
+              role: 'user',
               parts: [
                 { text: userPrompt },
                 {
                   inlineData: {
-                    mimeType: "image/jpeg",
+                    mimeType: 'image/jpeg',
                     data: base64Data
                   }
                 }
@@ -1350,27 +1380,27 @@ Please analyze the visual content of this image/frame and provide optimal micros
             parts: [{ text: systemPrompt }]
           },
           generationConfig: {
-            responseMimeType: "application/json",
+            responseMimeType: 'application/json',
             responseSchema: {
-              type: "OBJECT",
+              type: 'OBJECT',
               properties: {
-                "title": { "type": "STRING" },
-                "keywords": {
-                  "type": "ARRAY",
-                  "items": { "type": "STRING" }
+                title: { type: 'STRING' },
+                keywords: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' }
                 },
-                "category": { "type": "STRING" },
-                "shutterstockCategory": { "type": "STRING" }
+                category: { type: 'STRING' },
+                shutterstockCategory: { type: 'STRING' }
               },
-              "required": ["title", "keywords", "category", "shutterstockCategory"]
+              required: ['title', 'keywords', 'category', 'shutterstockCategory']
             }
           }
         };
 
-        const retries = 4;
-        let delay = 2000;
+        const maxRetries = 4;
+        let delay = 1000;
 
-        for (let attempt = 0; attempt <= retries; attempt++) {
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
           try {
             const res = await fetch(apiUrl, {
               method: 'POST',
@@ -1379,23 +1409,32 @@ Please analyze the visual content of this image/frame and provide optimal micros
             });
 
             if (!res.ok) {
-              if (res.status === 429 && attempt < retries) {
-                // Rate limit tercapai, tunggu jeda lebih lama agar kuota per menit pulih
+              const isRetryableStatus = res.status === 429 || res.status === 408 || res.status >= 500;
+              if (isRetryableStatus && attempt < maxRetries) {
                 await new Promise((r) => setTimeout(r, delay));
                 delay = Math.min(delay * 2, 8000);
                 continue;
               }
-              throw new Error(`Server returned ${res.status}`);
+              const err = new Error(`HTTP ${res.status}`);
+              err.nonRetryable = !isRetryableStatus;
+              throw err;
             }
 
             const data = await res.json();
             const textJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!textJson) throw new Error('Respon server kosong');
+            if (!textJson) {
+              const emptyErr = new Error('Respon server kosong');
+              emptyErr.nonRetryable = true;
+              throw emptyErr;
+            }
 
-            const parsed = JSON.parse(textJson);
-            return parsed;
+            return JSON.parse(textJson);
           } catch (err) {
-            if (attempt < retries) {
+            // Error fatal (400/401/403/404/JSON tidak valid) langsung berhenti tanpa retry panjang
+            if (err && err.nonRetryable) {
+              throw err;
+            }
+            if (attempt < maxRetries) {
               await new Promise((r) => setTimeout(r, delay));
               delay = Math.min(delay * 2, 8000);
             } else {
@@ -1405,7 +1444,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
         }
       }
 
-      /** Menghasilkan Judul, Kata Kunci Ideal, dan Kategori secara otomatis untuk 1 item (Local Engine) */
+      /** Menghasilkan metadata lokal berdasarkan analisis nama file + piksel kanvas */
       function buildGeneratedMetadata(item, visual) {
         const fileTokens = extractMeaningfulTokens(item.filename);
         const contextTokens = extractMeaningfulTokens(state.autoContext);
@@ -1414,7 +1453,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
         const nicheKey = detectBestNiche(combinedTokens, visual, state.autoNiche);
         const profile = NICHE_PROFILES[nicheKey] || NICHE_PROFILES.graphic;
 
-        // 1. Susun Judul Deskriptif Komersial (Bahasa Inggris, aman ≤ 200 karakter)
         let subjectPhrase = '';
         if (combinedTokens.length > 0) {
           subjectPhrase = combinedTokens.slice(0, 7).join(' ');
@@ -1441,11 +1479,9 @@ Please analyze the visual content of this image/frame and provide optimal micros
           title = title.slice(0, MAX_TITLE_CHARS - 1).trim();
         }
 
-        // 2. Susun Kata Kunci Prioritas Tinggi (Tanpa Duplikat & Bebas Merek Dagang)
         const targetCount = Math.min(MAX_IDEAL_KEYWORDS, Math.max(MIN_IDEAL_KEYWORDS, Number(state.autoKeywordCount) || 30));
         const kwPool = [];
 
-        // Prioritas 1: Kata subjek dari nama file & konteks
         combinedTokens.forEach((t) => {
           kwPool.push(t);
           if (t.includes(' ')) {
@@ -1453,7 +1489,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
           }
         });
 
-        // Prioritas 2: Karakteristik media & visual
         if (item.isVideo) {
           kwPool.push('video', 'footage', 'motion', 'clip', 'cinematic', 'b-roll', visual.resolutionTag);
         } else {
@@ -1471,10 +1506,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
         }
         visual.colors.forEach((c) => kwPool.push(c));
 
-        // Prioritas 3: Kata kunci utama niche terpilih
         profile.keywords.forEach((k) => kwPool.push(k));
 
-        // Prioritas 4: Penguat komersial microstock umum agar selalu mencapai target
         const commercialBoosters = [
           'copy space', 'commercial', 'clean', 'modern', 'aesthetic', 'contemporary',
           'detail', 'concept', 'scene', 'backdrop', 'visual', 'creative', 'editorial free',
@@ -1482,7 +1515,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
         ];
         commercialBoosters.forEach((b) => kwPool.push(b));
 
-        // Deduplikasi & filter kata terlarang secara ketat
         const seen = new Set();
         const finalKeywords = [];
         for (const rawKw of kwPool) {
@@ -1496,15 +1528,12 @@ Please analyze the visual content of this image/frame and provide optimal micros
           }
         }
 
-        // 3. Penentuan Kategori Otomatis
         let adobeCategory = profile.adobeCategory;
-
-        // Cek jika mendeteksi kado/perayaan dengan anak-anak atau keluarga
         if (nicheKey === 'celebration') {
           const hasPeople = combinedTokens.some((t) =>
             ['children', 'child', 'kid', 'kids', 'family', 'people', 'person', 'boy', 'girl', 'baby', 'parents'].some((p) => matchTrigger(t, p))
           );
-          adobeCategory = hasPeople ? '13' : '12'; // 13 - People atau 12 - Lifestyle
+          adobeCategory = hasPeople ? '13' : '12';
         } else if (adobeCategory === '7' && combinedTokens.some((t) => ['coffee', 'tea', 'drink', 'milk', 'juice', 'cup', 'glass', 'espresso', 'latte', 'beverage'].includes(t))) {
           adobeCategory = '4';
         }
@@ -1518,128 +1547,202 @@ Please analyze the visual content of this image/frame and provide optimal micros
         };
       }
 
-      /** Menjalankan Generate Otomatis untuk satu item (AI Server dengan fallback ke Lokal) */
-      async function autoGenerateForItem(item) {
+      /** Menjalankan Generate Otomatis untuk 1 item dengan validasi ketat & pelaporan status fallback jujur */
+      async function autoGenerateForItem(item, expectedEpoch) {
         let visual = visualMetaCache.get(item.id);
         if (!visual) {
           const url = mediaUrlCache.get(item.id);
           visual = await analyzeMediaVisuals(url, item.isVideo, item.ext);
+          if (batchEpoch !== expectedEpoch) return { aborted: true };
           visualMetaCache.set(item.id, visual);
         }
 
         const targetCount = Math.min(MAX_IDEAL_KEYWORDS, Math.max(MIN_IDEAL_KEYWORDS, Number(state.autoKeywordCount) || 30));
+        const localFallbackPreview = buildGeneratedMetadata(item, visual);
+        let usedFallback = false;
 
-        // JIKA MENGGUNAKAN MODE SERVER (GEMINI 3 FLASH VISION)
         if (state.engine === 'server') {
           try {
             const base64 = await extractCompressedBase64(item);
+            if (batchEpoch !== expectedEpoch) return { aborted: true };
+
             if (base64) {
               const aiResult = await callGeminiVisionApi(item, base64, targetCount);
+              if (batchEpoch !== expectedEpoch) return { aborted: true };
+
               if (aiResult && aiResult.title) {
-                item.title = stripForbiddenFromText(aiResult.title, false);
-                const kwArray = Array.isArray(aiResult.keywords) ? aiResult.keywords : parseKeywords(aiResult.keywords);
-                item.keywords = kwArray
-                  .filter((kw) => detectForbiddenWords(kw).length === 0)
-                  .slice(0, targetCount)
-                  .join(', ');
-                item.category = String(aiResult.category || visual.adobeCategory || '8');
-                item.shutterstockCategory = aiResult.shutterstockCategory || getShutterstockCategory(item.category);
+                // Validasi ketat Judul (bebas merek & ≤ 200 karakter)
+                let cleanTitle = stripForbiddenFromText(aiResult.title, false);
+                if (cleanTitle.length > MAX_TITLE_CHARS) {
+                  cleanTitle = cleanTitle.slice(0, MAX_TITLE_CHARS - 1).trim();
+                }
+
+                // Validasi ketat Keywords (trim, deduplikasi, bebas merek, batas target)
+                const rawKwArray = Array.isArray(aiResult.keywords)
+                  ? aiResult.keywords
+                  : parseKeywords(aiResult.keywords);
+                const seenKw = new Set();
+                const cleanKeywords = [];
+                for (const rawKw of rawKwArray) {
+                  const kw = String(rawKw || '').trim().toLowerCase();
+                  if (!kw || kw.length < 2) continue;
+                  if (detectForbiddenWords(kw).length > 0) continue;
+                  if (!seenKw.has(kw)) {
+                    seenKw.add(kw);
+                    cleanKeywords.push(kw);
+                    if (cleanKeywords.length >= targetCount) break;
+                  }
+                }
+
+                // Validasi ketat Kategori Adobe Stock ('1'–'21')
+                const validCat = normalizeAdobeCategory(aiResult.category, localFallbackPreview.category);
+
+                // Pastikan item masih ada di batch sebelum memperbarui
+                if (!state.items.some((it) => it.id === item.id)) return { aborted: true };
+
+                item.title = cleanTitle || localFallbackPreview.title;
+                item.keywords = cleanKeywords.length > 0 ? cleanKeywords.join(', ') : localFallbackPreview.keywords;
+                item.category = validCat;
+                item.shutterstockCategory = (aiResult.shutterstockCategory && String(aiResult.shutterstockCategory).trim()) || getShutterstockCategory(validCat);
                 item.visualBadges = ['AI Server Vision', ...(visual.badges || [])];
-                return;
+                return { engineUsed: 'server', usedFallback: false };
               }
             }
+            usedFallback = true;
           } catch (err) {
-            console.warn('Gagal panggil AI Server, menggunakan fallback mesin lokal:', err);
+            usedFallback = true;
           }
         }
 
-        // CADANGAN / MODE LOKAL
-        const generated = buildGeneratedMetadata(item, visual);
-        item.title = generated.title;
-        item.keywords = generated.keywords;
-        item.category = generated.category;
-        item.shutterstockCategory = generated.shutterstockCategory;
-        item.visualBadges = generated.visualBadges;
+        if (batchEpoch !== expectedEpoch || !state.items.some((it) => it.id === item.id)) {
+          return { aborted: true };
+        }
+
+        item.title = localFallbackPreview.title;
+        item.keywords = localFallbackPreview.keywords;
+        item.category = localFallbackPreview.category;
+        item.shutterstockCategory = localFallbackPreview.shutterstockCategory;
+        item.visualBadges = usedFallback
+          ? ['Fallback Lokal', ...(localFallbackPreview.visualBadges || [])]
+          : ['Lokal Offline', ...(localFallbackPreview.visualBadges || [])];
+
+        return { engineUsed: 'local', usedFallback };
       }
 
-      /** Menjalankan Generate Otomatis untuk seluruh batch */
-      async function autoGenerateAllItems() {
+      /* =========================================================================
+       * 5C. PENGELOLA ANTREAN TUNGGAL (ANTI RACE-CONDITION & AMAN HAPUS/RESET)
+       * ========================================================================= */
+
+      function enqueueItemsForGeneration(itemIds) {
+        if (!Array.isArray(itemIds) || itemIds.length === 0) return;
+
+        let addedAny = false;
+        for (const id of itemIds) {
+          const item = state.items.find((it) => it.id === id);
+          if (!item) continue;
+          if (!generationQueue.includes(id)) {
+            generationQueue.push(id);
+            item.isGenerating = true;
+            renderSingleCard(id);
+            addedAny = true;
+          }
+        }
+
+        if (addedAny && !isQueueRunning) {
+          runGenerationQueue();
+        }
+      }
+
+      async function runGenerationQueue() {
+        if (isQueueRunning) return;
+        isQueueRunning = true;
+
+        const currentEpoch = batchEpoch;
+        let processedCount = 0;
+        let serverSuccessCount = 0;
+        let fallbackCount = 0;
+        let localDirectCount = 0;
+
+        el.btnGenerateAll.disabled = true;
+
+        try {
+          while (generationQueue.length > 0) {
+            if (batchEpoch !== currentEpoch) break;
+
+            const itemId = generationQueue.shift();
+            const item = state.items.find((it) => it.id === itemId);
+            if (!item) continue; // Item mungkin sudah dihapus pengguna saat mengantre
+
+            const remaining = generationQueue.length;
+            const totalNow = processedCount + 1 + remaining;
+            const modeLabel = state.engine === 'server' ? 'AI Server' : 'Lokal';
+
+            el.btnGenerateAll.innerHTML = `<span>Memproses ${processedCount + 1}/${totalNow}...</span>`;
+            el.autosaveText.textContent = `Menganalisis (${processedCount + 1}/${totalNow})...`;
+
+            item.isGenerating = true;
+            renderSingleCard(item.id);
+
+            try {
+              const result = await autoGenerateForItem(item, currentEpoch);
+              if (result && result.aborted) break;
+
+              processedCount++;
+              if (result?.engineUsed === 'server') serverSuccessCount++;
+              else if (result?.usedFallback) fallbackCount++;
+              else localDirectCount++;
+            } catch (err) {
+              console.error(`Gagal generate untuk ${item.filename}:`, err);
+            } finally {
+              // Hanya perbarui UI jika item belum dihapus & belum reset
+              if (batchEpoch === currentEpoch && state.items.some((it) => it.id === item.id)) {
+                item.isGenerating = false;
+                if (currentFilter !== 'all') {
+                  renderAllItems();
+                } else {
+                  renderSingleCard(item.id);
+                }
+                updateDashboardStats();
+              }
+            }
+
+            // Jeda ringan antar request AI Server agar ramah kuota RPM
+            if (batchEpoch === currentEpoch && state.engine === 'server' && generationQueue.length > 0) {
+              await new Promise((resolve) => setTimeout(resolve, 650));
+            }
+          }
+
+          if (batchEpoch === currentEpoch && processedCount > 0) {
+            saveToStorage(true);
+
+            if (fallbackCount > 0 && serverSuccessCount === 0) {
+              showToast(`AI Server tidak merespons — ${fallbackCount} file beralih otomatis ke Mesin Lokal Offline.`, 'warning');
+            } else if (fallbackCount > 0 && serverSuccessCount > 0) {
+              showToast(`Selesai: ${serverSuccessCount} file via AI Server, ${fallbackCount} file beralih ke Lokal Offline.`, 'warning');
+            } else if (serverSuccessCount > 0) {
+              showToast(`Berhasil menganalisis ${serverSuccessCount} file via AI Vision Server!`, 'success');
+            } else if (localDirectCount > 0) {
+              showToast(`Berhasil menganalisis ${localDirectCount} file via Mesin Lokal Offline!`, 'success');
+            }
+          }
+        } finally {
+          isQueueRunning = false;
+          el.btnGenerateAll.disabled = false;
+          el.btnGenerateAll.innerHTML = defaultGenerateAllHtml;
+        }
+      }
+
+      function autoGenerateAllItems() {
         if (state.items.length === 0) {
           showToast('Tambahkan file terlebih dahulu untuk menjalankan Generate.', 'warning');
           return;
         }
-
-        el.btnGenerateAll.disabled = true;
-        const originalHtml = el.btnGenerateAll.innerHTML;
-        const total = state.items.length;
-        const isServer = state.engine === 'server';
-        const modeLabel = isServer ? 'AI Server' : 'Lokal';
-
-        try {
-          for (let i = 0; i < total; i++) {
-            el.btnGenerateAll.innerHTML = `<span>Memproses ${i + 1}/${total} via ${modeLabel}...</span>`;
-            state.items[i].isGenerating = true;
-            renderSingleCard(state.items[i].id);
-
-            try {
-              await autoGenerateForItem(state.items[i]);
-            } catch (err) {
-              console.error(`Gagal generate otomatis untuk ${state.items[i].filename}:`, err);
-            } finally {
-              state.items[i].isGenerating = false;
-              renderSingleCard(state.items[i].id);
-              updateDashboardStats();
-            }
-
-            // Jeda cerdas antar file untuk AI server agar tidak melanggar limit RPM
-            if (isServer && i < total - 1) {
-              await new Promise((resolve) => setTimeout(resolve, 800));
-            }
-          }
-          saveToStorage(true);
-          showToast(`Metadata selesai digenerate untuk ${total} file via ${modeLabel}!`, 'success');
-        } catch (err) {
-          console.error('Gagal generate massal:', err);
-          showToast('Terjadi kendala saat men-generate metadata.', 'error');
-        } finally {
-          el.btnGenerateAll.disabled = false;
-          el.btnGenerateAll.innerHTML = originalHtml;
+        if (isQueueRunning) {
+          showToast('Proses analisis sedang berjalan, harap tunggu hingga selesai.', 'info');
+          return;
         }
-      }
-
-      /** Memproses antrean generate otomatis di latar belakang secara aman & bertahap */
-      async function processGenerationQueue(itemList) {
-        if (!itemList || itemList.length === 0) return;
-
-        const total = itemList.length;
-        const isServer = state.engine === 'server';
-        const modeLabel = isServer ? 'AI Server' : 'Lokal';
-        el.autosaveText.textContent = `Menganalisis ${total} file...`;
-
-        for (let i = 0; i < total; i++) {
-          const item = itemList[i];
-          item.isGenerating = true;
-          renderSingleCard(item.id);
-          el.autosaveText.textContent = `Menganalisis (${i + 1}/${total})...`;
-
-          try {
-            await autoGenerateForItem(item);
-          } catch (err) {
-            console.error(`Gagal generate otomatis untuk ${item.filename}:`, err);
-          } finally {
-            item.isGenerating = false;
-            renderSingleCard(item.id);
-            updateDashboardStats();
-          }
-
-          // Beri jeda kecil antar request jika memakai AI Server agar tidak terkena limit API per menit
-          if (isServer && i < total - 1) {
-            await new Promise((resolve) => setTimeout(resolve, 800));
-          }
-        }
-
-        saveToStorage(true);
-        showToast(`Selesai menganalisis ${total} file (${modeLabel})!`, 'success');
+        const allIds = state.items.map((it) => it.id);
+        enqueueItemsForGeneration(allIds);
       }
 
       /* =========================================================================
@@ -1705,18 +1808,22 @@ Please analyze the visual content of this image/frame and provide optimal micros
             state.autoKeywordCount = Number(parsed.autoKeywordCount) || 30;
 
             if (Array.isArray(parsed.items)) {
-              state.items = parsed.items.slice(0, MAX_FILES).map((it) => ({
-                id: it.id || generateId(),
-                filename: it.filename || 'untitled.jpg',
-                ext: it.ext || '.jpg',
-                isVideo: Boolean(it.isVideo),
-                fileSize: it.fileSize || 0,
-                title: it.title || '',
-                keywords: it.keywords || '',
-                category: String(it.category || '8'),
-                shutterstockCategory: it.shutterstockCategory || getShutterstockCategory(it.category || '8'),
-                visualBadges: Array.isArray(it.visualBadges) ? it.visualBadges : []
-              }));
+              state.items = parsed.items.slice(0, MAX_FILES).map((it) => {
+                const validCat = normalizeAdobeCategory(it.category, '8');
+                return {
+                  id: it.id || generateId(),
+                  filename: it.filename || 'untitled.jpg',
+                  ext: it.ext || '.jpg',
+                  isVideo: Boolean(it.isVideo),
+                  fileSize: it.fileSize || 0,
+                  title: it.title || '',
+                  keywords: it.keywords || '',
+                  category: validCat,
+                  shutterstockCategory: it.shutterstockCategory || getShutterstockCategory(validCat),
+                  visualBadges: Array.isArray(it.visualBadges) ? it.visualBadges : [],
+                  isGenerating: false
+                };
+              });
             }
           }
         } catch (err) {
@@ -1728,12 +1835,12 @@ Please analyze the visual content of this image/frame and provide optimal micros
        * 7. PENANGANAN UNGGAH FILE + AUTO-GENERATE INSTAN
        * ========================================================================= */
 
-      async function handleFilesAdded(fileList) {
+      function handleFilesAdded(fileList) {
         if (!fileList || fileList.length === 0) return;
 
         const files = Array.from(fileList);
         const newlyAddedItems = [];
-        const itemsToGenerate = [];
+        const idsToGenerate = [];
         let restoredCount = 0;
         let rejectedExtCount = 0;
         let skippedLimitCount = 0;
@@ -1748,7 +1855,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
             continue;
           }
 
-          // Pulihkan pratinjau jika nama file sudah ada (misal setelah halaman di-refresh)
+          // Pulihkan atau perbarui pratinjau jika nama file sudah ada
           const existingItem = state.items.find((it) => it.filename === file.name);
           if (existingItem) {
             if (mediaUrlCache.has(existingItem.id)) {
@@ -1756,13 +1863,13 @@ Please analyze the visual content of this image/frame and provide optimal micros
             }
             mediaUrlCache.set(existingItem.id, URL.createObjectURL(file));
             visualMetaCache.delete(existingItem.id);
+            base64ThumbnailCache.delete(existingItem.id); // Fix: bersihkan cache base64 usang
             existingItem.fileSize = file.size;
             restoredCount++;
 
-            // Jika item lama belum memiliki judul/kata kunci dan mode auto aktif, ikutkan ke generate
             if ((!existingItem.title && !existingItem.keywords) && state.autoGenOnUpload) {
               existingItem.isGenerating = true;
-              itemsToGenerate.push(existingItem);
+              idsToGenerate.push(existingItem.id);
             }
             continue;
           }
@@ -1793,11 +1900,10 @@ Please analyze the visual content of this image/frame and provide optimal micros
           newlyAddedItems.push(newItem);
 
           if (state.autoGenOnUpload) {
-            itemsToGenerate.push(newItem);
+            idsToGenerate.push(newId);
           }
         }
 
-        // KRUSIAL: Langsung render ke antarmuka detik ini juga agar user langsung melihat 30 file masuk!
         if (newlyAddedItems.length > 0 || restoredCount > 0) {
           renderAllItems();
           updateDashboardStats();
@@ -1808,7 +1914,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
           showToast(`${newlyAddedItems.length} file berhasil ditambahkan.`, 'success');
         }
         if (restoredCount > 0) {
-          showToast(`Pratinjau dipulihkan untuk ${restoredCount} file yang sudah ada.`, 'info');
+          showToast(`Pratinjau diperbarui untuk ${restoredCount} file yang sudah ada.`, 'info');
         }
         if (rejectedExtCount > 0) {
           showToast(`${rejectedExtCount} file dilewati (hanya mendukung .jpg, .jpeg, .png, .mp4).`, 'warning');
@@ -1817,9 +1923,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
           showToast(`Batas maksimal ${MAX_FILES} file tercapai (${skippedLimitCount} file dilewati).`, 'error');
         }
 
-        // Jalankan pemrosesan metadata secara antrean di latar belakang
-        if (itemsToGenerate.length > 0) {
-          processGenerationQueue(itemsToGenerate);
+        if (idsToGenerate.length > 0) {
+          enqueueItemsForGeneration(idsToGenerate);
         }
       }
 
@@ -1831,25 +1936,25 @@ Please analyze the visual content of this image/frame and provide optimal micros
         const isServer = state.engine === 'server';
 
         if (isServer) {
-          el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer';
+          el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer';
           el.btnEngineLocal.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-          el.engineBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs';
+          el.engineBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm';
           el.engineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>AI Vision Server (Gemini 3 Flash)';
           el.engineNoticeBar.innerHTML = `
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-              <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file dianalisis langsung oleh model server Gemini 3 Flash. Judul & kata kunci dihasilkan akurat berdasarkan objek visual nyata.</span>
+              <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+              <span><strong>Mode AI Vision Server Aktif:</strong> Setiap file dianalisis langsung oleh model server Gemini 3 Flash. Judul &amp; kata kunci dihasilkan akurat berdasarkan objek visual nyata.</span>
             </div>
             <span class="text-[11px] font-semibold text-sky-600">Model: gemini-3-flash-preview</span>`;
         } else {
           el.btnEngineServer.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-          el.btnEngineLocal.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer';
+          el.btnEngineLocal.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition cursor-pointer';
           el.engineBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
           el.engineBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Mode Cepat (Lokal Offline)';
           el.engineNoticeBar.innerHTML = `
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span><strong>Mode Lokal Aktif:</strong> Berjalan 100% di browser tanpa koneksi internet (analisis nama file & data piksel kanvas).</span>
+              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+              <span><strong>Mode Lokal Aktif:</strong> Berjalan 100% di browser tanpa koneksi internet (analisis nama file &amp; data piksel kanvas).</span>
             </div>
             <span class="text-[11px] font-semibold text-amber-700">Offline Engine</span>`;
         }
@@ -1867,6 +1972,17 @@ Please analyze the visual content of this image/frame and provide optimal micros
             label.classList.remove('border-sky-500', 'bg-sky-50/70');
             label.classList.add('border-slate-200', 'bg-white');
           }
+        });
+      }
+
+      /** Menyelaraskan tampilan tombol filter agar selalu akurat (termasuk saat reset) */
+      function syncFilterUI() {
+        el.filterButtons.forEach((b) => {
+          const active = b.dataset.filter === currentFilter;
+          b.classList.toggle('bg-white', active);
+          b.classList.toggle('text-sky-700', active);
+          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('text-slate-600', !active);
         });
       }
 
@@ -1890,8 +2006,9 @@ Please analyze the visual content of this image/frame and provide optimal micros
       }
 
       function buildCategoryOptionsHtml(selectedId) {
+        const normalized = normalizeAdobeCategory(selectedId, '8');
         return ADOBE_CATEGORIES.map(
-          (c) => `<option value="${c.id}" ${String(selectedId) === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+          (c) => `<option value="${c.id}" ${normalized === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
         ).join('');
       }
 
@@ -1943,7 +2060,6 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.itemsContainer.appendChild(fragment);
       }
 
-      /** Memperbarui render satu kartu saja secara instan tanpa me-render ulang seluruh halaman */
       function renderSingleCard(itemId) {
         const idx = state.items.findIndex((it) => it.id === itemId);
         if (idx === -1) return;
@@ -1970,7 +2086,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
           return `
             <button type="button" data-action="preview-media" data-id="${item.id}" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 group cursor-pointer block">
               <img src="${mediaUrl}" alt="${escapeHtml(item.filename)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/70 text-white backdrop-blur-xs">${escapeHtml(extLabel)}</span>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/70 text-white backdrop-blur-sm">${escapeHtml(extLabel)}</span>
             </button>`;
         }
 
@@ -1979,8 +2095,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
             <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
               <video src="${mediaUrl}" controls muted preload="metadata" class="w-full h-full object-contain"></video>
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600 text-white pointer-events-none">MP4</span>
-              <button type="button" data-action="preview-media" data-id="${item.id}" title="Perbesar video" class="absolute top-2 right-2 p-1 rounded-md bg-slate-900/70 hover:bg-slate-900 text-white cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button type="button" data-action="preview-media" data-id="${item.id}" title="Perbesar video" aria-label="Perbesar pratinjau video" class="absolute top-2 right-2 p-1 rounded-md bg-slate-900/70 hover:bg-slate-900 text-white cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                 </svg>
               </button>
@@ -1988,8 +2104,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
         }
 
         const iconSvg = item.isVideo
-          ? `<svg class="w-8 h-8 text-sky-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>`
-          : `<svg class="w-8 h-8 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`;
+          ? `<svg class="w-8 h-8 text-sky-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>`
+          : `<svg class="w-8 h-8 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`;
 
         return `
           <div class="relative w-full aspect-[4/3] rounded-xl bg-sky-50 border border-sky-100 flex flex-col items-center justify-center p-2 text-center">
@@ -2037,7 +2153,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
         return `
           <div class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
-              <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
               </svg>
               <span class="text-xs font-bold text-rose-800">Merek Dagang / Kata Terlarang Terdeteksi:</span>
@@ -2051,10 +2167,23 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
       function buildItemCardHtml(item, index, v) {
         const titleLabel = state.agency === 'shutterstock' ? 'Description / Judul' : 'Judul (Title)';
+        const disabledAttr = item.isGenerating ? 'disabled' : '';
+        const titleInputId = `title_${item.id}`;
+        const catSelectId = `cat_${item.id}`;
+        const kwTextareaId = `kw_${item.id}`;
+
         const visualTagsHtml =
           Array.isArray(item.visualBadges) && item.visualBadges.length > 0
             ? `<div class="flex flex-wrap gap-1 mt-1.5">${item.visualBadges
-                .map((b) => `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-100/80 text-sky-700">${escapeHtml(b)}</span>`)
+                .map((b) => {
+                  const isFallback = b === 'Fallback Lokal';
+                  const badgeTone = isFallback
+                    ? 'bg-amber-100 text-amber-800'
+                    : b === 'AI Server Vision'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-sky-100/80 text-sky-700';
+                  return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${badgeTone}">${escapeHtml(b)}</span>`;
+                })
                 .join('')}</div>`
             : '';
 
@@ -2068,7 +2197,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
                   ${item.isGenerating ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 animate-pulse"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>Menganalisis...</span>' : ''}
                 </div>
                 <button type="button" data-action="delete-item" data-id="${item.id}" title="Hapus file ini" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                   Hapus
@@ -2083,15 +2212,15 @@ Please analyze the visual content of this image/frame and provide optimal micros
                 ${visualTagsHtml}
               </div>
 
-              <button type="button" data-action="regenerate-item" data-id="${item.id}" ${item.isGenerating ? 'disabled' : ''} class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                <svg class="w-3.5 h-3.5 shrink-0 ${item.isGenerating ? 'animate-spin' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button type="button" data-action="regenerate-item" data-id="${item.id}" ${disabledAttr} class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg class="w-3.5 h-3.5 shrink-0 ${item.isGenerating ? 'animate-spin' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
                 ${item.isGenerating ? 'Menganalisis...' : 'Generate Ulang'}
               </button>
             </div>
 
-            <!-- Kolom Kanan: Metadata Hasil Otomatis (Dapat Diedit Cepat) -->
+            <!-- Kolom Kanan: Metadata Hasil Otomatis (Terkunci sementara saat isGenerating) -->
             <div class="md:col-span-9 lg:col-span-10 space-y-3.5">
               <div class="forbidden-slot">${buildForbiddenBannerHtml(item.id, v)}</div>
 
@@ -2099,24 +2228,26 @@ Please analyze the visual content of this image/frame and provide optimal micros
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
                 <div class="lg:col-span-8">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <label class="text-xs font-bold text-slate-700">${titleLabel}</label>
+                    <label for="${titleInputId}" class="text-xs font-bold text-slate-700">${titleLabel}</label>
                     <div class="title-counter-slot">${buildTitleCounterHtml(v)}</div>
                   </div>
                   <input
+                    id="${titleInputId}"
                     type="text"
                     data-field="title"
+                    ${disabledAttr}
                     value="${escapeHtml(item.title)}"
-                    placeholder="Judul otomatis akan muncul di sini..."
-                    class="title-input w-full px-3.5 py-2.5 text-sm bg-white border ${v.titleOverLimit ? 'border-rose-400 focus:ring-rose-400' : 'border-slate-200 focus:ring-sky-400'} rounded-xl focus:outline-none focus:ring-2 transition"
+                    placeholder="${item.isGenerating ? 'Sedang menganalisis visual...' : 'Judul otomatis akan muncul di sini...'}"
+                    class="title-input w-full px-3.5 py-2.5 text-sm bg-white disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-wait border ${v.titleOverLimit ? 'border-rose-400 focus:ring-rose-400' : 'border-slate-200 focus:ring-sky-400'} rounded-xl focus:outline-none focus:ring-2 transition"
                   />
                 </div>
 
                 <div class="lg:col-span-4">
                   <div class="flex items-center justify-between mb-1.5">
-                    <label class="text-xs font-bold text-slate-700">Kategori Otomatis</label>
+                    <label for="${catSelectId}" class="text-xs font-bold text-slate-700">Kategori Otomatis</label>
                     <span class="text-[10px] font-medium text-slate-400">Adobe / SS</span>
                   </div>
-                  <select data-field="category" class="w-full px-3 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                  <select id="${catSelectId}" data-field="category" ${disabledAttr} class="w-full px-3 py-2.5 text-sm bg-slate-50 focus:bg-white disabled:text-slate-400 disabled:cursor-wait border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
                     ${buildCategoryOptionsHtml(item.category)}
                   </select>
                 </div>
@@ -2125,14 +2256,16 @@ Please analyze the visual content of this image/frame and provide optimal micros
               <!-- Kata Kunci -->
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <label class="text-xs font-bold text-slate-700">Kata Kunci (Keywords)</label>
+                  <label for="${kwTextareaId}" class="text-xs font-bold text-slate-700">Kata Kunci (Keywords)</label>
                   <div class="keyword-counter-slot flex flex-wrap items-center gap-1.5">${buildKeywordCounterHtml(v)}</div>
                 </div>
                 <textarea
+                  id="${kwTextareaId}"
                   rows="3"
                   data-field="keywords"
-                  placeholder="Kata kunci otomatis akan muncul di sini..."
-                  class="keywords-input w-full px-3.5 py-2.5 text-sm bg-white border ${v.kwStatus === 'over' ? 'border-rose-400 focus:ring-rose-400' : 'border-slate-200 focus:ring-sky-400'} rounded-xl focus:outline-none focus:ring-2 transition resize-y"
+                  ${disabledAttr}
+                  placeholder="${item.isGenerating ? 'Sedang menyusun kata kunci komersial...' : 'Kata kunci otomatis akan muncul di sini...'}"
+                  class="keywords-input w-full px-3.5 py-2.5 text-sm bg-white disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-wait border ${v.kwStatus === 'over' ? 'border-rose-400 focus:ring-rose-400' : 'border-slate-200 focus:ring-sky-400'} rounded-xl focus:outline-none focus:ring-2 transition resize-y"
                 >${escapeHtml(item.keywords)}</textarea>
               </div>
             </div>
@@ -2195,7 +2328,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
               item.filename,
               item.title,
               deduplicateKeywordString(item.keywords),
-              item.category,
+              normalizeAdobeCategory(item.category, '8'),
               ''
             ]);
           });
@@ -2287,6 +2420,13 @@ Please analyze the visual content of this image/frame and provide optimal micros
        * ========================================================================= */
 
       function executeResetBatch() {
+        // Batalkan antrean aktif secara bersih
+        batchEpoch++;
+        generationQueue = [];
+        isQueueRunning = false;
+        el.btnGenerateAll.disabled = false;
+        el.btnGenerateAll.innerHTML = defaultGenerateAllHtml;
+
         for (const url of mediaUrlCache.values()) {
           URL.revokeObjectURL(url);
         }
@@ -2302,6 +2442,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.searchInput.value = '';
         currentSearch = '';
         currentFilter = 'all';
+        syncFilterUI(); // Fix: selaraskan tombol filter kembali ke "Semua"
 
         localStorage.removeItem(STORAGE_KEY);
         el.autosaveText.textContent = 'Data direset';
@@ -2390,6 +2531,12 @@ Please analyze the visual content of this image/frame and provide optimal micros
           openModal(el.aiSettingsModal);
         });
         el.btnCloseAiSettings.addEventListener('click', () => closeModal(el.aiSettingsModal));
+        el.btnClearApiKey.addEventListener('click', () => {
+          el.inputCustomApiKey.value = '';
+          state.customApiKey = '';
+          saveToStorage(true);
+          showToast('API Key kustom dikosongkan (kembali ke koneksi bawaan).', 'info');
+        });
         el.btnSaveAiSettings.addEventListener('click', () => {
           state.customApiKey = el.inputCustomApiKey.value.trim();
           saveToStorage(true);
@@ -2441,25 +2588,19 @@ Please analyze the visual content of this image/frame and provide optimal micros
         el.filterButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
             currentFilter = btn.dataset.filter;
-            el.filterButtons.forEach((b) => {
-              const active = b.dataset.filter === currentFilter;
-              b.classList.toggle('bg-white', active);
-              b.classList.toggle('text-sky-700', active);
-              b.classList.toggle('shadow-sm', active);
-              b.classList.toggle('text-slate-600', !active);
-            });
+            syncFilterUI();
             renderAllItems();
           });
         });
 
-        // Input Real-Time pada Kartu File (Jika pengguna ingin menyempurnakan hasil otomatis)
+        // Input Real-Time pada Kartu File
         el.itemsContainer.addEventListener('input', (e) => {
           const field = e.target.dataset.field;
           if (!field) return;
           const cardEl = e.target.closest('.item-card');
           if (!cardEl) return;
           const item = state.items.find((it) => it.id === cardEl.dataset.id);
-          if (!item) return;
+          if (!item || item.isGenerating) return;
 
           item[field] = e.target.value;
           refreshCardValidationUI(cardEl, item);
@@ -2472,15 +2613,15 @@ Please analyze the visual content of this image/frame and provide optimal micros
           const cardEl = e.target.closest('.item-card');
           if (!cardEl) return;
           const item = state.items.find((it) => it.id === cardEl.dataset.id);
-          if (!item) return;
+          if (!item || item.isGenerating) return;
 
-          item.category = e.target.value;
+          item.category = normalizeAdobeCategory(e.target.value, '8');
           item.shutterstockCategory = getShutterstockCategory(item.category);
           saveToStorage(true);
         });
 
         // Aksi pada Kartu File
-        el.itemsContainer.addEventListener('click', async (e) => {
+        el.itemsContainer.addEventListener('click', (e) => {
           const actionBtn = e.target.closest('[data-action]');
           if (!actionBtn) return;
 
@@ -2491,11 +2632,15 @@ Please analyze the visual content of this image/frame and provide optimal micros
           if (idx === -1) return;
 
           if (action === 'delete-item') {
+            // Keluarkan dari antrean & bersihkan seluruh cache terkait agar bebas memory leak
+            generationQueue = generationQueue.filter((qId) => qId !== id);
             if (mediaUrlCache.has(id)) {
               URL.revokeObjectURL(mediaUrlCache.get(id));
               mediaUrlCache.delete(id);
             }
             visualMetaCache.delete(id);
+            base64ThumbnailCache.delete(id);
+
             const removedName = state.items[idx].filename;
             state.items.splice(idx, 1);
             saveToStorage(true);
@@ -2504,20 +2649,8 @@ Please analyze the visual content of this image/frame and provide optimal micros
             showToast(`"${removedName}" dihapus dari batch.`, 'info');
           } else if (action === 'regenerate-item') {
             const curr = state.items[idx];
-            curr.isGenerating = true;
-            renderSingleCard(curr.id);
-            try {
-              await autoGenerateForItem(curr);
-              showToast(`Metadata untuk "${curr.filename}" berhasil digenerate ulang.`, 'success');
-            } catch (err) {
-              console.error(err);
-              showToast(`Gagal generate ulang "${curr.filename}".`, 'error');
-            } finally {
-              curr.isGenerating = false;
-              saveToStorage(true);
-              renderSingleCard(curr.id);
-              updateDashboardStats();
-            }
+            if (curr.isGenerating) return;
+            enqueueItemsForGeneration([curr.id]);
           } else if (action === 'dedupe-item') {
             state.items[idx].keywords = deduplicateKeywordString(state.items[idx].keywords);
             saveToStorage(true);
@@ -2555,17 +2688,24 @@ Please analyze the visual content of this image/frame and provide optimal micros
           closeModal(el.csvPreviewModal);
         });
 
+        // Salin CSV yang kompatibel di iFrame + verifikasi keberhasilan
         el.btnCopyCsvText.addEventListener('click', () => {
           try {
             const tempTextarea = document.createElement('textarea');
             tempTextarea.value = el.csvPreviewContent.textContent;
+            tempTextarea.setAttribute('readonly', '');
             tempTextarea.style.position = 'fixed';
-            tempTextarea.style.opacity = '0';
+            tempTextarea.style.left = '-9999px';
             document.body.appendChild(tempTextarea);
             tempTextarea.select();
-            document.execCommand('copy');
+            const copied = document.execCommand('copy');
             document.body.removeChild(tempTextarea);
-            showToast('Teks CSV berhasil disalin ke clipboard.', 'success');
+
+            if (copied) {
+              showToast('Teks CSV berhasil disalin ke clipboard.', 'success');
+            } else {
+              showToast('Browser memblokir salin otomatis. Silakan salin manual dari kotak pratinjau.', 'warning');
+            }
           } catch (err) {
             showToast('Gagal menyalin teks CSV.', 'error');
           }
@@ -2618,6 +2758,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
        * 12. INISIALISASI APLIKASI
        * ========================================================================= */
       function init() {
+        defaultGenerateAllHtml = el.btnGenerateAll.innerHTML;
         loadFromStorage();
 
         el.autoGenOnUpload.checked = state.autoGenOnUpload;
@@ -2632,6 +2773,7 @@ Please analyze the visual content of this image/frame and provide optimal micros
 
         syncEngineUI();
         syncAgencyUI();
+        syncFilterUI();
         renderAllItems();
         updateDashboardStats();
         bindEvents();
